@@ -28,6 +28,11 @@ struct TodayView: View {
                     Text("Cerca de \(today.activity.minutes) min · +\(today.activity.points) pontos")
                         .foregroundStyle(.secondary)
                 }
+                if today.plan.type != "premium" {
+                    NavigationLink("⭐ Assinar o Premium") {
+                        PremiumView(uid: today.uid) { await run { try await session.today.today() } }
+                    }
+                }
                 if today.plan.showsAds { AdBanner().frame(height: 50) }
                 ChallengesSection(canInvite: !today.done) { await run { try await session.today.today() } }
                 NavigationLink("Trilhas de 7 dias") { TrailsView() }

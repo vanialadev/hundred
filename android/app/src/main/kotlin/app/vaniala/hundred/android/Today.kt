@@ -27,7 +27,7 @@ import app.vaniala.hundred.Theme
 import app.vaniala.hundred.Today
 
 @Composable
-fun TodayScreen(session: Session, onTrails: () -> Unit) {
+fun TodayScreen(session: Session, onTrails: () -> Unit, onPremium: (String) -> Unit) {
     var today by remember { mutableStateOf<Today?>(null) }
     var attempt by remember { mutableStateOf(0) }
     var leveledUp by remember { mutableStateOf<Today?>(null) }
@@ -48,6 +48,7 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
             return@Screen
         }
         Text(current.plan.label, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+        if (current.plan.type != "premium") OutlinedButton({ onPremium(current.uid) }, modifier = Modifier.fillMaxWidth()) { Text("⭐ Assinar o Premium") }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Text("🔥 ${current.streak} ${if (current.streak == 1) "dia" else "dias"}")
             Text("⭐ ${current.points} pontos")

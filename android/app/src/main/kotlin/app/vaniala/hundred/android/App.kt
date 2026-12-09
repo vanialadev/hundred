@@ -52,6 +52,8 @@ private fun Home(session: Session) {
     var editing by rememberSaveable { mutableStateOf(false) }
     var suggesting by rememberSaveable { mutableStateOf(false) }
     var trails by rememberSaveable { mutableStateOf(false) }
+    var premium by rememberSaveable { mutableStateOf(false) }
+    var uid by rememberSaveable { mutableStateOf("") }
     var person by rememberSaveable { mutableStateOf<String?>(null) }
     // null = ainda carregando; false = primeira vez, precisa escolher.
     var chosen by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -63,6 +65,7 @@ private fun Home(session: Session) {
         loadError = result.error
         result.preferences?.let { chosen = it.contexts.isNotEmpty() }
     }
+    BackHandler(premium) { premium = false }
     BackHandler(trails) { trails = false }
     BackHandler(suggesting) { suggesting = false }
     BackHandler(person != null) { person = null }
@@ -75,6 +78,7 @@ private fun Home(session: Session) {
                 MainButton("Tentar de novo") { loadError = null; attempt++ }
             }
         }
+        premium -> PremiumScreen(session, uid, onBack = { premium = false }, onPurchased = { premium = false })
         trails -> TrailsScreen(session) { trails = false }
         suggesting -> SuggestScreen(session) { suggesting = false }
         person != null -> PersonScreen(session, person!!) { person = null }
@@ -92,7 +96,7 @@ private fun Home(session: Session) {
         ) { padding ->
             Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
                 when (tab) {
-                    0 -> TodayScreen(session, onTrails = { trails = true })
+                    0 -> TodayScreen(session, onTrails = { trails = true }, onPremium = { id -> uid = id; premium = true })
                     1 -> MuralScreen(session) { person = it }
                     2 -> CalendarScreen(session)
                     else -> ProfileScreen(session, onPreferences = { editing = true }, onSuggest = { suggesting = true })

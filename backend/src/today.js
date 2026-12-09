@@ -57,6 +57,7 @@ export async function todayRoutes(app, { db, push = noPush() }) {
     const points = (await pointsFor(db, [uid])).get(uid);
     const activity = BY_ID.get(pick.activity_id);
     return {
+      uid,
       activity,
       done: pick.done_at !== null,
       // No teste e no Premium a troca é ilimitada.
