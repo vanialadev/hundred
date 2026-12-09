@@ -69,9 +69,9 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				API_URL = "http://localhost:3101";
-				FIREBASE_API_KEY = "demo-key";
-				FIREBASE_EMULATOR = "http://localhost:9099";
+				API_URL = "https://vaniala-hundred.onrender.com";
+				FIREBASE_API_KEY = "AIzaSyB4OScUfbqtZmM8TZENjj4qyThxaFqJFZk";
+				FIREBASE_EMULATOR = "";
 				INFOPLIST_KEY_CFBundleDisplayName = Hundred;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
