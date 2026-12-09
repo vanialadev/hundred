@@ -60,13 +60,9 @@ fun TodayScreen(session: Session) {
         if (current.done) {
             Text("Muito bem! Amanhã tem outra.")
             val context = androidx.compose.ui.platform.LocalContext.current
-            OutlinedButton(onClick = {
-                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(android.content.Intent.EXTRA_TEXT, "Fiz hoje: ${current.activity.title} 🔥 ${current.streak} dias seguidos no Hundred! https://vanialadev.github.io/hundred/")
-                }
-                context.startActivity(android.content.Intent.createChooser(send, "Compartilhar"))
-            }, modifier = Modifier.fillMaxWidth()) { Text("Compartilhar") }
+            val card = Card("Fiz hoje!", current.activity.title, current.points, current.streak, current.level.name)
+            OutlinedButton({ ShareCard.share(context, card, story = false) }, modifier = Modifier.fillMaxWidth()) { Text("Compartilhar imagem") }
+            OutlinedButton({ ShareCard.share(context, card, story = true) }, modifier = Modifier.fillMaxWidth()) { Text("Compartilhar para stories") }
         } else {
             MainButton("Fiz!", enabled = !action.busy) {
                 action.run {
@@ -92,6 +88,12 @@ fun TodayScreen(session: Session) {
             title = { Text("🎉 Novo nível!") },
             text = { Text("Você agora é ${new.level.name}. Continue assim!") },
             confirmButton = { androidx.compose.material3.TextButton({ leveledUp = null }) { Text("Oba!") } },
+            dismissButton = {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.material3.TextButton({
+                    ShareCard.share(context, Card("Novo nível!", new.level.name, new.points, new.streak, new.level.name), story = false)
+                }) { Text("Compartilhar") }
+            },
         )
     }
 }
