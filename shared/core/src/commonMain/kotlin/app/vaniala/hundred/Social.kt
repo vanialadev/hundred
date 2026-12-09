@@ -14,6 +14,7 @@ data class Person(
     val name: String,
     val points: Int,
     val streak: Int,
+    val level: Level = Level(),
     val done: Int,
     val followers: Int,
     val following: Boolean,
@@ -25,6 +26,7 @@ data class Person(
 data class FeedItem(
     val handle: String,
     val name: String,
+    val level: String = "",
     val day: String,
     val title: String,
     val theme: String = "",

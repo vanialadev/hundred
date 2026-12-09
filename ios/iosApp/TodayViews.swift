@@ -5,6 +5,7 @@ struct TodayView: View {
     @EnvironmentObject var session: Session
     @State private var today: Today?
     @State private var error: String?
+    @State private var leveledUp: String?
 
     var body: some View {
         Screen(title: "Hoje") {
@@ -15,6 +16,7 @@ struct TodayView: View {
                         Text("🔥 \(today.streak) \(today.streak == 1 ? "dia" : "dias")")
                         Text("⭐ \(today.points) pontos")
                     }
+                    LevelBar(level: today.level, points: Int(today.points))
                 }
                 Section(today.done ? "Feito hoje ✓" : "Sua atividade do dia") {
                     Text(today.activity.title).font(.title3.bold())
@@ -28,7 +30,11 @@ struct TodayView: View {
                         Text("Compartilhar").frame(maxWidth: .infinity)
                     }
                 } else {
-                    MainButton(title: "Fiz!") { await run { try await session.today.markDone() } }
+                    MainButton(title: "Fiz!") {
+                        let before = today.level.index
+                        await run { try await session.today.markDone() }
+                        if let new = self.today, new.level.index > before { leveledUp = new.level.name }
+                    }
                     if today.swapsLeft > 0 {
                         MainButton(title: today.plan.showsAds ? "Trocar atividade (\(today.swapsLeft))" : "Trocar atividade") { await run { try await session.today.swap() } }
                     }
@@ -41,6 +47,9 @@ struct TodayView: View {
             }
         }
         .task { await run { try await session.today.today() } }
+        .alert("🎉 Novo nível!", isPresented: Binding(get: { leveledUp != nil }, set: { if !$0 { leveledUp = nil } })) {
+            Button("Oba!") { leveledUp = nil }
+        } message: { Text("Você agora é \(leveledUp ?? ""). Continue assim!") }
     }
 
     @MainActor
@@ -101,5 +110,22 @@ struct PreferencesView: View {
                 if on { set.wrappedValue.insert(item) } else { set.wrappedValue.remove(item) }
             }
         )
+    }
+}
+
+/// Nível atual e quanto falta para o próximo.
+struct LevelBar: View {
+    let level: Level
+    let points: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("🏅 \(level.name)").font(.headline)
+            if let next = level.nextAt?.intValue {
+                ProgressView(value: min(1, Double(points) / Double(next)))
+                Text("Faltam \(next - points) pontos para \(level.nextName ?? "")")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
     }
 }
