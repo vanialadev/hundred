@@ -63,3 +63,11 @@ O Android recebe avisos de desafio (convite, aceite, amigo fez) e de sequência 
 3. Para o lembrete de sequência às 21h: no GitHub (Settings > Secrets > Actions) crie `ADMIN_TOKEN` com o mesmo valor do Render.
 
 iPhone: precisa do SDK do Firebase, de uma chave APNs (conta Apple paga) e de ligar as notificações push no projeto do Xcode. Ainda não feito.
+
+
+## Arquivos do Firebase fora do Git
+
+`google-services.json`, `GoogleService-Info.plist` e chaves de conta de serviço **não** vão para o repositório (estão no `.gitignore`).
+- Para compilar o Android no seu computador: baixe o `google-services.json` do Firebase (Configurações do projeto > seus apps) e ponha em `android/app/`. Há um `google-services.json.example` mostrando o formato.
+- No GitHub Actions o arquivo vem do segredo `GOOGLE_SERVICES_JSON`.
+- A chave da conta de serviço só existe no Render (`FIREBASE_SERVICE_ACCOUNT`).
