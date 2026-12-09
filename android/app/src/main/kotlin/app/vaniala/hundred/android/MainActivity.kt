@@ -51,6 +51,7 @@ class Session(application: Application) : AndroidViewModel(application) {
 
     fun logout() {
         auth.logout()
+        WidgetState.clear(getApplication())
         user = null
     }
 }

@@ -46,3 +46,9 @@ No iOS, troque `API_URL`, `FIREBASE_API_KEY` e `FIREBASE_EMULATOR` nos Build Set
 
 1. Neon: criar um projeto e copiar a connection string.
 2. Render: New > Blueprint, apontar para este repositório e preencher `FIREBASE_PROJECT_ID` e `DATABASE_URL`.
+
+
+## Curadoria de sugestões (/admin)
+
+Pessoas sugerem atividades no app. Você aprova ou recusa em `https://vaniala-hundred.onrender.com/admin`, entrando com o `ADMIN_TOKEN`
+(o Render gera o valor; veja em Environment do serviço). Sem `ADMIN_TOKEN` a página fica desligada. Atividade aprovada entra no sorteio na hora.
