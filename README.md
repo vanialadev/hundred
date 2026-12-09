@@ -27,21 +27,20 @@ npx firebase-tools@14 emulators:start --only auth --project demo-hundred   # por
 cd backend && npm run dev                                                   # porta 3101
 ```
 
-Android (celular ligado por cabo):
+Os apps já apontam para o servidor publicado e o Firebase real. Para usar o emulador e o backend local:
 
 ```sh
-cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21 ./gradlew :app:installDebug testDebugUnitTest
+cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21 ./gradlew :app:installDebug -PapiUrl=http://localhost:3000 -PfirebaseApiKey=demo-key -PfirebaseEmulator=http://localhost:9099
 adb reverse tcp:3000 tcp:3101 && adb reverse tcp:9099 tcp:9099
 ```
 
-No iOS, abra `ios/iosApp.xcodeproj` (já aponta para as portas 3101 e 9099).
+No iOS, troque `API_URL`, `FIREBASE_API_KEY` e `FIREBASE_EMULATOR` nos Build Settings (3101, `demo-key` e `http://localhost:9099`).
 
-## Projeto real no Firebase
+## Projeto real
 
-1. console.firebase.google.com: criar o projeto e, em Authentication, ativar **E-mail/senha**.
-2. Em Configurações do projeto, anotar o **ID do projeto** e a **Chave de API da Web**.
-3. Android: `-PfirebaseApiKey=CHAVE -PfirebaseEmulator=` e `-PapiUrl=https://...onrender.com`.
-4. iOS: trocar `FIREBASE_API_KEY`, `FIREBASE_EMULATOR` (vazio) e `API_URL` nos Build Settings.
+- Firebase: `vaniala-hundred` (login por e-mail e senha ativado).
+- Backend: https://vaniala-hundred.onrender.com (Render grátis; dorme e o primeiro acesso leva cerca de 1 minuto).
+- Banco: Neon, projeto `hundred`.
 
 ## Publicar o backend (Render + Neon, grátis)
 

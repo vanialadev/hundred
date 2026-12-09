@@ -15,13 +15,13 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1"
-        // Enquanto o backend não está no ar: o do computador, alcançado com `adb reverse tcp:3000 tcp:3000`.
-        val apiUrl = providers.gradleProperty("apiUrl").getOrElse("http://localhost:3000")
+        // Padrão: o servidor publicado. Para testar no computador: -PapiUrl=http://localhost:3000 (com `adb reverse tcp:3000 tcp:3101`).
+        val apiUrl = providers.gradleProperty("apiUrl").getOrElse("https://vaniala-hundred.onrender.com")
         buildConfigField("String", "API_URL", "\"$apiUrl\"")
-        // Firebase. Sem configurar nada, usa o emulador local (`adb reverse tcp:9099 tcp:9099`).
-        // Com o projeto real: passar firebaseApiKey e firebaseEmulator="" (ou trocar os padrões aqui).
-        val firebaseApiKey = providers.gradleProperty("firebaseApiKey").getOrElse("demo-key")
-        val firebaseEmulator = providers.gradleProperty("firebaseEmulator").getOrElse("http://localhost:9099")
+        // Firebase: projeto vaniala-hundred (a chave da API web não é segredo).
+        // Para usar o emulador local: -PfirebaseApiKey=demo-key -PfirebaseEmulator=http://localhost:9099 (com `adb reverse tcp:9099 tcp:9099`).
+        val firebaseApiKey = providers.gradleProperty("firebaseApiKey").getOrElse("AIzaSyB4OScUfbqtZmM8TZENjj4qyThxaFqJFZk")
+        val firebaseEmulator = providers.gradleProperty("firebaseEmulator").getOrElse("")
         buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")
         buildConfigField("String", "FIREBASE_EMULATOR", "\"$firebaseEmulator\"")
     }
