@@ -23,6 +23,9 @@ class SocialRepository(private val api: Api) {
     suspend fun report(handle: String, reason: String): String? =
         if (reason.isBlank()) "Conte o motivo." else errorOf { api.report(handle, reason.trim()) }
 
+    suspend fun calendar(month: String): Loaded<List<CalendarDay>> = load { api.calendar(month) }
+    suspend fun replay(day: String): Loaded<ReplayResult> = load { api.replay(day) }
+
     private suspend fun <T> load(block: suspend () -> T): Loaded<T> {
         var value: T? = null
         val error = errorOf { value = block() }

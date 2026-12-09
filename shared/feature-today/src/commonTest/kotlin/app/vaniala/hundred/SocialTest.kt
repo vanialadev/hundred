@@ -46,6 +46,14 @@ class SocialTest {
     }
 
     @Test
+    fun leOCalendarioERefaz() = runTest {
+        val days = repository(HttpStatusCode.OK, """[{"day":"2026-01-05","title":"Leia","done":false,"replayed":false,"canReplay":true,"replayPoints":10}]""").calendar("2026-01")
+        assertEquals(10, days.value?.single()?.replayPoints)
+        val replay = repository(HttpStatusCode.OK, """{"gained":10,"points":10,"level":{"name":"Novato","index":0,"nextAt":150,"nextName":"Constante"}}""").replay("2026-01-05")
+        assertEquals(10, replay.value?.gained)
+    }
+
+    @Test
     fun denunciaExigeMotivo() = runTest {
         assertEquals("Conte o motivo.", repository(HttpStatusCode.NoContent, "").report("caio_2", " "))
         assertNull(repository(HttpStatusCode.NoContent, "").report("caio_2", "Spam"))
