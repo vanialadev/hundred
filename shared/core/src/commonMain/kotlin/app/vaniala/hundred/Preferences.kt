@@ -52,6 +52,10 @@ data class Plan(val type: String = "free", val daysLeft: Int = 0) {
         }
 }
 
+/** Nível por pontos (Novato, Constante, Imparável, Lenda). `nextAt` é nulo no último nível. */
+@Serializable
+data class Level(val name: String = "Novato", val index: Int = 0, val nextAt: Int? = 150, val nextName: String? = "Constante")
+
 @Serializable
 data class Today(
     val activity: Activity,
@@ -60,4 +64,5 @@ data class Today(
     val points: Int,
     val streak: Int,
     val plan: Plan = Plan(),
+    val level: Level = Level(),
 )

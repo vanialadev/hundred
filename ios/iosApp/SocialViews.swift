@@ -64,7 +64,7 @@ struct FeedRow: View {
 
     var body: some View {
         Section {
-            NavigationLink("@\(item.handle)") { PersonView(handle: item.handle) }
+            NavigationLink("@\(item.handle) · \(item.level)") { PersonView(handle: item.handle) }
                 .font(.subheadline.bold())
             Text(item.title).font(.headline)
             Text(item.day).font(.caption).foregroundStyle(.secondary)
@@ -104,7 +104,7 @@ struct PersonView: View {
             if let person {
                 Section {
                     Text(person.name).font(.title2.bold())
-                    Text("🔥 \(person.streak) dias · ⭐ \(person.points) pontos · \(person.done) feitas · \(person.followers) seguidores")
+                    Text("🏅 \(person.level.name) · 🔥 \(person.streak) dias · ⭐ \(person.points) pontos · \(person.done) feitas · \(person.followers) seguidores")
                 }
                 if !person.mine {
                     MainButton(title: following ? "Deixar de seguir" : "Seguir") {

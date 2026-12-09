@@ -70,7 +70,7 @@ private fun FeedCard(session: Session, item: FeedItem, onOpen: (String) -> Unit)
     val action = rememberAction()
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("@${item.handle}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onOpen(item.handle) })
+            Text("@${item.handle} · ${item.level}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onOpen(item.handle) })
             Text(item.title, style = MaterialTheme.typography.titleMedium)
             Text(item.day, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,7 +117,7 @@ fun PersonScreen(session: Session, handle: String, onBack: () -> Unit) {
             return@Screen
         }
         Text(current.name, style = MaterialTheme.typography.headlineSmall)
-        Text("🔥 ${current.streak} dias · ⭐ ${current.points} pontos · ${current.done} feitas · ${current.followers} seguidores")
+        Text("🏅 ${current.level.name} · 🔥 ${current.streak} dias · ⭐ ${current.points} pontos · ${current.done} feitas · ${current.followers} seguidores")
         if (!current.mine) {
             if (following) OutlinedButton({
                 action.run(onSuccess = { following = false }) { session.social.unfollow(current.handle) }

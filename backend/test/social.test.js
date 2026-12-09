@@ -61,6 +61,8 @@ test('seguir, mural, reação, bloquear e denunciar', async () => {
   assert.equal(profile.following, true);
   assert.equal(profile.followers, 1);
   assert.equal(profile.streak, 1);
+  assert.equal(profile.level.name, 'Novato');
+  assert.equal(feed[0].level, 'Novato');
   assert.equal(profile.recent.length, 1);
 
   assert.equal((await dani('PUT', '/reactions', { handle: 'caio_2', day: feed[0].day, kind: 'fire' })).statusCode, 204);

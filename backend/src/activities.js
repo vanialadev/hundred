@@ -162,3 +162,6 @@ export const ACTIVITIES = BANK.map(([theme, minutes, who, title]) => ({
   title,
   points: minutes >= 90 ? 30 : minutes >= 30 ? 20 : 10,
 }));
+
+/** Busca por id. Atividades aprovadas pela curadoria entram aqui também (ver suggestions.js). */
+export const BY_ID = new Map(ACTIVITIES.map((a) => [a.id, a]));
