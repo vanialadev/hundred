@@ -1,0 +1,16 @@
+# Render Blueprint (plano grátis). O banco fica no Neon, porque o Postgres grátis do Render expira.
+services:
+  - type: web
+    name: vaniala-hundred
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "24" }
+      - { key: HOST, value: 0.0.0.0 }
+      - { key: FIREBASE_PROJECT_ID, sync: false }
+      - { key: DATABASE_URL, sync: false }
