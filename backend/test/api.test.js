@@ -78,6 +78,8 @@ test('preferências, atividade do dia, trocar e fazer (plano grátis)', async ()
   const done = (await authed('POST', '/today/done')).json();
   assert.equal(done.done, true);
   assert.equal(done.streak, 1);
+  assert.equal(done.level.name, 'Novato');
+  assert.equal(done.level.nextAt, 150);
   assert.equal(done.points, swapped.activity.points);
   assert.equal((await authed('POST', '/today/swap')).statusCode, 409);
 

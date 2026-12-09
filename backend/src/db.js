@@ -22,6 +22,23 @@ CREATE TABLE IF NOT EXISTS blocks (
   blocked text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
   PRIMARY KEY (uid, blocked)
 );
+-- Pontos extras: bônus de desafio, de trilha etc. A chave única impede ganhar duas vezes pelo mesmo motivo.
+CREATE TABLE IF NOT EXISTS bonuses (
+  uid        text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  kind       text NOT NULL,
+  ref        text NOT NULL,
+  points     integer NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (uid, kind, ref)
+);
+-- Atividades antigas refeitas: valem metade dos pontos e não contam na sequência.
+CREATE TABLE IF NOT EXISTS replays (
+  uid         text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  day         date NOT NULL,
+  activity_id text NOT NULL,
+  done_at     timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (uid, day)
+);
 CREATE TABLE IF NOT EXISTS reports (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   reporter   text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,

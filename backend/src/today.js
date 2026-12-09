@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
-import { ACTIVITIES, CONTEXTS, THEMES } from './activities.js';
+import { ACTIVITIES, BY_ID, CONTEXTS, THEMES } from './activities.js';
+import { levelOf } from './levels.js';
 import { planOf, unlimited } from './plan.js';
+import { pointsFor, streak as streakOf } from './scoring.js';
 
 /** Trocas por dia no plano grátis. O teste e o Premium não têm limite. */
 export const FREE_SWAPS = 1;
@@ -29,33 +31,10 @@ export function choose(pool, seen, seed) {
   return fresh[hash % fresh.length];
 }
 
-/** Dias seguidos com atividade feita, contando até hoje (ou até ontem, se hoje ainda não foi feito). */
-export function streak(doneDays, today) {
-  const done = new Set(doneDays);
-  const step = (day, n) => dayOf(new Date(new Date(`${day}T12:00:00Z`).getTime() + n * 86_400_000), 'UTC');
-  let day = done.has(today) ? today : step(today, -1);
-  let count = 0;
-  while (done.has(day)) {
-    count++;
-    day = step(day, -1);
-  }
-  return count;
-}
-
-/** Pontos e sequência de quem já fez atividades. */
-export async function statsOf(db, uid, today) {
-  const rows = (await db.query(`SELECT to_char(day, 'YYYY-MM-DD') AS day, activity_id FROM daily_picks WHERE uid = $1 AND done_at IS NOT NULL`, [uid])).rows;
-  const byId = new Map(ACTIVITIES.map((a) => [a.id, a]));
-  return {
-    points: rows.reduce((sum, row) => sum + (byId.get(row.activity_id)?.points ?? 0), 0),
-    streak: streak(rows.map((row) => row.day), today),
-    done: rows.length,
-  };
-}
+export { statsOf } from './scoring.js';
+export const streak = (doneDays, today) => streakOf(doneDays, today, dayOf);
 
 export async function todayRoutes(app, { db }) {
-  const byId = new Map(ACTIVITIES.map((a) => [a.id, a]));
-
   const prefsOf = async (uid) => (await db.query('SELECT contexts, themes FROM user_prefs WHERE uid = $1', [uid])).rows[0];
 
   app.get('/prefs', async ({ identity }) => prefsOf(identity.uid) ?? { contexts: [], themes: [] });
@@ -85,14 +64,16 @@ export async function todayRoutes(app, { db }) {
     const pick = (await db.query('SELECT * FROM daily_picks WHERE uid = $1 AND day = $2', [uid, day])).rows[0];
     const doneRows = (await db.query(
       `SELECT to_char(day, 'YYYY-MM-DD') AS day, activity_id FROM daily_picks WHERE uid = $1 AND done_at IS NOT NULL`, [uid])).rows;
-    const activity = byId.get(pick.activity_id);
+    const points = (await pointsFor(db, [uid])).get(uid);
+    const activity = BY_ID.get(pick.activity_id);
     return {
       activity,
       done: pick.done_at !== null,
       // No teste e no Premium a troca é ilimitada.
       swapsLeft: unlimited(plan) ? UNLIMITED_SWAPS : Math.max(0, FREE_SWAPS - pick.swaps),
       plan,
-      points: doneRows.reduce((sum, row) => sum + (byId.get(row.activity_id)?.points ?? 0), 0),
+      points,
+      level: levelOf(points),
       streak: streak(doneRows.map((row) => row.day), day),
     };
   }

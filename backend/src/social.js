@@ -1,9 +1,10 @@
-import { ACTIVITIES } from './activities.js';
-import { dayOf, statsOf } from './today.js';
+import { BY_ID as byId } from './activities.js';
+import { levelOf } from './levels.js';
+import { pointsFor, statsOf } from './scoring.js';
+import { dayOf } from './today.js';
 
 const REACTIONS = ['clap', 'fire', 'heart'];
 const HANDLE = /^[a-z0-9_]{3,20}$/;
-const byId = new Map(ACTIVITIES.map((a) => [a.id, a]));
 const handleParam = { params: { type: 'object', properties: { handle: { type: 'string', maxLength: 30 } } } };
 
 /** Perfil público, seguir, mural, reações, bloquear e denunciar. Perfis nascem privados. */
@@ -47,7 +48,7 @@ export async function socialRoutes(app, { db }) {
   app.get('/people/:handle', { schema: handleParam }, async ({ identity, params }, reply) => {
     const user = await visible(identity.uid, params.handle, reply);
     if (!user) return;
-    const stats = await statsOf(db, user.uid, dayOf());
+    const stats = await statsOf(db, user.uid, dayOf(), dayOf);
     const recent = (await db.query(
       `SELECT to_char(day, 'YYYY-MM-DD') AS day, activity_id FROM daily_picks WHERE uid = $1 AND done_at IS NOT NULL ORDER BY day DESC LIMIT 7`, [user.uid])).rows;
     const following = (await db.query('SELECT 1 FROM follows WHERE follower = $1 AND followee = $2', [identity.uid, user.uid])).rowCount > 0;
@@ -90,11 +91,12 @@ export async function socialRoutes(app, { db }) {
       [identity.uid, onlyFollowing],
     );
     const reactions = (await db.query('SELECT owner, to_char(day, \'YYYY-MM-DD\') AS day, uid, kind FROM reactions WHERE owner = ANY($1)', [rows.map((r) => r.uid)])).rows;
+    const points = await pointsFor(db, [...new Set(rows.map((r) => r.uid))]);
     return rows.map((row) => {
       const mine = reactions.filter((r) => r.owner === row.uid && r.day === row.day);
       const activity = byId.get(row.activity_id);
       return {
-        handle: row.handle, name: row.name, day: row.day, title: activity?.title ?? '', theme: activity?.theme ?? '',
+        handle: row.handle, name: row.name, level: levelOf(points.get(row.uid) ?? 0).name, day: row.day, title: activity?.title ?? '', theme: activity?.theme ?? '',
         reactions: Object.fromEntries(REACTIONS.map((kind) => [kind, mine.filter((r) => r.kind === kind).length])),
         mine: mine.find((r) => r.uid === identity.uid)?.kind ?? '',
       };

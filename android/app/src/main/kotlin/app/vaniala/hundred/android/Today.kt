@@ -30,6 +30,7 @@ import app.vaniala.hundred.Today
 fun TodayScreen(session: Session) {
     var today by remember { mutableStateOf<Today?>(null) }
     var attempt by remember { mutableStateOf(0) }
+    var leveledUp by remember { mutableStateOf<Today?>(null) }
     val action = rememberAction()
     LaunchedEffect(attempt) { action.run { session.today.today().also { today = it.today }.error } }
     Screen("Hoje") {
@@ -47,6 +48,7 @@ fun TodayScreen(session: Session) {
             Text("🔥 ${current.streak} ${if (current.streak == 1) "dia" else "dias"}")
             Text("⭐ ${current.points} pontos")
         }
+        LevelBar(current.level, current.points)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (current.done) "Feito hoje ✓" else "Sua atividade do dia", style = MaterialTheme.typography.labelLarge)
@@ -67,7 +69,14 @@ fun TodayScreen(session: Session) {
             }, modifier = Modifier.fillMaxWidth()) { Text("Compartilhar") }
         } else {
             MainButton("Fiz!", enabled = !action.busy) {
-                action.run { session.today.markDone().also { r -> r.today?.let { today = it } }.error }
+                action.run {
+                    session.today.markDone().also { r ->
+                        r.today?.let { new ->
+                            if (new.level.index > current.level.index) leveledUp = new
+                            today = new
+                        }
+                    }.error
+                }
             }
             if (current.swapsLeft > 0) OutlinedButton(
                 onClick = { action.run { session.today.swap().also { r -> r.today?.let { today = it } }.error } },
@@ -76,6 +85,30 @@ fun TodayScreen(session: Session) {
             ) { Text(if (current.plan.showsAds) "Trocar atividade (${current.swapsLeft})" else "Trocar atividade") }
         }
         if (current.plan.showsAds) AdBanner()
+    }
+    leveledUp?.let { new ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { leveledUp = null },
+            title = { Text("🎉 Novo nível!") },
+            text = { Text("Você agora é ${new.level.name}. Continue assim!") },
+            confirmButton = { androidx.compose.material3.TextButton({ leveledUp = null }) { Text("Oba!") } },
+        )
+    }
+}
+
+/** Nível atual e quanto falta para o próximo. */
+@Composable
+fun LevelBar(level: app.vaniala.hundred.Level, points: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("🏅 ${level.name}", style = MaterialTheme.typography.titleMedium)
+        val next = level.nextAt
+        if (next != null) {
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { (points.toFloat() / next).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text("Faltam ${next - points} pontos para ${level.nextName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
