@@ -16,3 +16,5 @@ services:
       - { key: DATABASE_URL, sync: false }
       - { key: REVENUECAT_WEBHOOK_SECRET, generateValue: true }
       - { key: ADMIN_TOKEN, generateValue: true }
+      # JSON da chave de conta de serviço do Firebase (Configurações > Contas de serviço). Sem ela, não há notificações.
+      - { key: FIREBASE_SERVICE_ACCOUNT, sync: false }

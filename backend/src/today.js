@@ -1,7 +1,8 @@
 import { ACTIVITIES, BY_ID, CONTEXTS, THEMES } from './activities.js';
 import { levelOf } from './levels.js';
 import { pickFor } from './picker.js';
-import { hasLiveChallenge, settleChallenges } from './challenges.js';
+import { hasLiveChallenge, notifyProgress, settleChallenges } from './challenges.js';
+import { noPush } from './push.js';
 import { finishTrail, trailOf } from './trailState.js';
 import { planOf, unlimited } from './plan.js';
 import { pointsFor, streak as streakOf } from './scoring.js';
@@ -21,7 +22,7 @@ export { choose, eligible } from './picker.js';
 export { statsOf } from './scoring.js';
 export const streak = (doneDays, today) => streakOf(doneDays, today, dayOf);
 
-export async function todayRoutes(app, { db }) {
+export async function todayRoutes(app, { db, push = noPush() }) {
   const prefsOf = async (uid) => (await db.query('SELECT contexts, themes FROM user_prefs WHERE uid = $1', [uid])).rows[0];
 
   app.get('/prefs', async ({ identity }) => prefsOf(identity.uid) ?? { contexts: [], themes: [] });
@@ -82,6 +83,7 @@ export async function todayRoutes(app, { db }) {
     if (!rowCount) return reply.code(404).send({ error: 'Abra a atividade de hoje primeiro.' });
     const medal = await finishTrail(db, identity.uid);
     const challengeBonus = await settleChallenges(db, identity.uid, day);
+    await notifyProgress(db, push, identity.uid, day);
     return { ...(await state(identity.uid, day)), medal, challengeBonus };
   });
 
