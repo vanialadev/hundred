@@ -65,6 +65,15 @@ class SocialTest {
     }
 
     @Test
+    fun leTrilhasEComecaUma() = runTest {
+        val seen = mutableListOf<String>()
+        val list = repository(HttpStatusCode.OK, """[{"id":"bemestar","emoji":"🧘","name":"Semana de bem-estar","about":"x","days":7,"bonus":50,"active":false,"progress":0,"completed":false}]""", seen).trails()
+        assertEquals(50, list.value?.single()?.bonus)
+        assertNull(repository(HttpStatusCode.NoContent, "", seen).startTrail("bemestar"))
+        assertEquals(listOf("GET /trails", "POST /trails/bemestar/start"), seen)
+    }
+
+    @Test
     fun denunciaExigeMotivo() = runTest {
         assertEquals("Conte o motivo.", repository(HttpStatusCode.NoContent, "").report("caio_2", " "))
         assertNull(repository(HttpStatusCode.NoContent, "").report("caio_2", "Spam"))

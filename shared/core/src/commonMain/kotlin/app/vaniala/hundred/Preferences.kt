@@ -56,6 +56,14 @@ data class Plan(val type: String = "free", val daysLeft: Int = 0) {
 @Serializable
 data class Level(val name: String = "Novato", val index: Int = 0, val nextAt: Int? = 150, val nextName: String? = "Constante")
 
+/** Trilha em andamento: `progress` de `total` dias. */
+@Serializable
+data class TrailStatus(val id: String, val name: String, val emoji: String, val progress: Int, val total: Int)
+
+/** Medalha de quem terminou uma trilha. `bonus` só vem na hora em que ganha. */
+@Serializable
+data class Medal(val id: String, val name: String, val emoji: String, val bonus: Int = 0)
+
 @Serializable
 data class Today(
     val activity: Activity,
@@ -65,4 +73,6 @@ data class Today(
     val streak: Int,
     val plan: Plan = Plan(),
     val level: Level = Level(),
+    val trail: TrailStatus? = null,
+    val medal: Medal? = null,
 )

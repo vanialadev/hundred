@@ -59,6 +59,15 @@ CREATE TABLE IF NOT EXISTS suggestions (
   activity_id integer,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
+-- Trilhas de 7 dias. Terminar uma dá medalha e bônus.
+CREATE TABLE IF NOT EXISTS trail_runs (
+  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  uid         text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  trail_id    text NOT NULL,
+  status      text NOT NULL DEFAULT 'active',
+  started_day date NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS trail_runs_active ON trail_runs (uid) WHERE status = 'active';
 CREATE TABLE IF NOT EXISTS reports (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   reporter   text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
@@ -87,6 +96,7 @@ CREATE TABLE IF NOT EXISTS daily_picks (
   done_at     timestamptz,
   PRIMARY KEY (uid, day)
 );
+ALTER TABLE daily_picks ADD COLUMN IF NOT EXISTS trail_run integer;
 `;
 
 export async function openDb({ url, dataDir } = {}) {

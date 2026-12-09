@@ -6,6 +6,7 @@ struct TodayView: View {
     @State private var today: Today?
     @State private var error: String?
     @State private var leveledUp: String?
+    @State private var medal: String?
 
     var body: some View {
         Screen(title: "Hoje") {
@@ -17,12 +18,16 @@ struct TodayView: View {
                         Text("⭐ \(today.points) pontos")
                     }
                     LevelBar(level: today.level, points: Int(today.points))
+                    if let trail = today.trail {
+                        Text("\(trail.emoji) \(trail.name) · \(trail.progress) de \(trail.total) dias").font(.subheadline.bold()).foregroundStyle(Color.accentColor)
+                    }
                 }
                 Section(today.done ? "Feito hoje ✓" : "Sua atividade do dia") {
                     Text(today.activity.title).font(.title3.bold())
                     Text("Cerca de \(today.activity.minutes) min · +\(today.activity.points) pontos")
                         .foregroundStyle(.secondary)
                 }
+                NavigationLink("Trilhas de 7 dias") { TrailsView() }
                 ErrorText(message: error)
                 if today.done {
                     Text("Muito bem! Amanhã tem outra.")
@@ -32,6 +37,7 @@ struct TodayView: View {
                         let before = today.level.index
                         await run { try await session.today.markDone() }
                         if let new = self.today, new.level.index > before { leveledUp = new.level.name }
+                        if let earned = self.today?.medal { medal = "\(earned.emoji) \(earned.name) (+\(earned.bonus) pontos)" }
                     }
                     if today.swapsLeft > 0 {
                         MainButton(title: today.plan.showsAds ? "Trocar atividade (\(today.swapsLeft))" : "Trocar atividade") { await run { try await session.today.swap() } }
@@ -45,6 +51,9 @@ struct TodayView: View {
             }
         }
         .task { await run { try await session.today.today() } }
+        .alert("Trilha concluída!", isPresented: Binding(get: { medal != nil }, set: { if !$0 { medal = nil } })) {
+            Button("Oba!") { medal = nil }
+        } message: { Text("Você ganhou uma medalha: \(medal ?? "")") }
         .alert("🎉 Novo nível!", isPresented: Binding(get: { leveledUp != nil }, set: { if !$0 { leveledUp = nil } })) {
             Button("Oba!") { leveledUp = nil }
         } message: { Text("Você agora é \(leveledUp ?? ""). Continue assim!") }
