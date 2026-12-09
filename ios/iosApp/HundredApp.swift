@@ -88,6 +88,7 @@ struct HundredApp: App {
             .environmentObject(session)
             .tint(tint)
             .onAppear {
+                Ads.start()
                 session.appearance.apply()
                 delegate.session = session
                 Task { await Push.sync(session: session) }
