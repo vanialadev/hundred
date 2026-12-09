@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hundred · curadoria</title>
+<style>
+  body { font: 16px system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #2a1a10; }
+  h1 { color: #c2410c; }
+  input, button, select { font: inherit; padding: .5rem .7rem; border-radius: 8px; border: 1px solid #d9c3b3; }
+  button { background: #c2410c; color: #fff; border: 0; cursor: pointer; }
+  button.alt { background: #fff; color: #c2410c; border: 1px solid #c2410c; }
+  .card { border: 1px solid #ead9cc; border-radius: 12px; padding: 1rem; margin: .8rem 0; }
+  .card input { width: 100%; box-sizing: border-box; margin: .4rem 0; }
+  small { color: #7a6455; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<h1>Curadoria de atividades</h1>
+<div class="row">
+  <input id="token" type="password" placeholder="Token de administrador" size="32">
+  <select id="status"><option value="pending">Em análise</option><option value="approved">Aprovadas</option><option value="rejected">Recusadas</option></select>
+  <button id="load">Carregar</button>
+</div>
+<p id="msg"></p>
+<div id="list"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+$('token').value = sessionStorage.getItem('token') || '';
+async function api(path, options = {}) {
+  const response = await fetch('/admin/api' + path, { ...options, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + $('token').value } });
+  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || 'Erro ' + response.status);
+  return response.status === 204 ? null : response.json();
+}
+const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function load() {
+  $('msg').textContent = 'Carregando… (o servidor pode demorar ~1 min para acordar)';
+  try {
+    sessionStorage.setItem('token', $('token').value);
+    const items = await api('/suggestions?status=' + $('status').value);
+    $('msg').textContent = items.length ? '' : 'Nada por aqui.';
+    $('list').innerHTML = items.map((s) => `<div class="card" data-id="${s.id}">
+      <input value="${esc(s.title)}" aria-label="Título">
+      <small>${esc(s.theme)} · ${s.minutes} min · com: ${esc(s.contexts.join(', '))} · ${s.handle ? '@' + esc(s.handle) : 'sem perfil público'}</small>
+      ${s.status === 'pending' ? '<div class="row"><button data-act="approve">Aprovar</button><button class="alt" data-act="reject">Recusar</button></div>' : '<div><small>' + s.status + '</small></div>'}
+    </div>`).join('');
+  } catch (error) { $('msg').textContent = error.message; }
+}
+$('load').onclick = load;
+$('list').onclick = async (event) => {
+  const act = event.target.dataset.act;
+  if (!act) return;
+  const card = event.target.closest('.card');
+  try {
+    await api(`/suggestions/${card.dataset.id}/${act}`, { method: 'POST', body: JSON.stringify({ title: card.querySelector('input').value }) });
+    card.remove();
+  } catch (error) { $('msg').textContent = error.message; }
+};
+</script>
+</body>
+</html>

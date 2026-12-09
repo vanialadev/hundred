@@ -153,6 +153,8 @@ const BANK = [
   ['geral', 20, 't', 'Agradeça por escrito alguém do trabalho que ajudou você'],
 ];
 
+export const pointsOfMinutes = (minutes) => (minutes >= 90 ? 30 : minutes >= 30 ? 20 : 10);
+
 let nextId = 1;
 export const ACTIVITIES = BANK.map(([theme, minutes, who, title]) => ({
   id: nextId++,
@@ -160,7 +162,7 @@ export const ACTIVITIES = BANK.map(([theme, minutes, who, title]) => ({
   minutes,
   contexts: [...who].map((letter) => C[letter]),
   title,
-  points: minutes >= 90 ? 30 : minutes >= 30 ? 20 : 10,
+  points: pointsOfMinutes(minutes),
 }));
 
 /** Busca por id. Atividades aprovadas pela curadoria entram aqui também (ver suggestions.js). */

@@ -50,6 +50,7 @@ fun App(session: Session) {
 private fun Home(session: Session) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var suggesting by rememberSaveable { mutableStateOf(false) }
     var person by rememberSaveable { mutableStateOf<String?>(null) }
     // null = ainda carregando; false = primeira vez, precisa escolher.
     var chosen by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -61,6 +62,7 @@ private fun Home(session: Session) {
         loadError = result.error
         result.preferences?.let { chosen = it.contexts.isNotEmpty() }
     }
+    BackHandler(suggesting) { suggesting = false }
     BackHandler(person != null) { person = null }
     BackHandler(editing && chosen == true) { editing = false }
     BackHandler(!editing && tab != 0) { tab = 0 }
@@ -71,6 +73,7 @@ private fun Home(session: Session) {
                 MainButton("Tentar de novo") { loadError = null; attempt++ }
             }
         }
+        suggesting -> SuggestScreen(session) { suggesting = false }
         person != null -> PersonScreen(session, person!!) { person = null }
         chosen == false || editing -> PreferencesScreen(session, first = chosen == false, onDone = { chosen = true; editing = false }, onBack = { editing = false })
         else -> Scaffold(
@@ -89,7 +92,7 @@ private fun Home(session: Session) {
                     0 -> TodayScreen(session)
                     1 -> MuralScreen(session) { person = it }
                     2 -> CalendarScreen(session)
-                    else -> ProfileScreen(session, onPreferences = { editing = true })
+                    else -> ProfileScreen(session, onPreferences = { editing = true }, onSuggest = { suggesting = true })
                 }
             }
         }
@@ -98,7 +101,7 @@ private fun Home(session: Session) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfileScreen(session: Session, onPreferences: () -> Unit) {
+private fun ProfileScreen(session: Session, onPreferences: () -> Unit, onSuggest: () -> Unit) {
     var confirming by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     val action = rememberAction()
@@ -112,6 +115,7 @@ private fun ProfileScreen(session: Session, onPreferences: () -> Unit) {
             }
         }
         MainButton("Minhas preferências", onClick = onPreferences)
+        MainButton("Sugerir atividade", onClick = onSuggest)
         ReminderSection()
         PublicProfileSection(session)
         ErrorText(action.error)

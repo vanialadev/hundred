@@ -39,6 +39,26 @@ CREATE TABLE IF NOT EXISTS replays (
   done_at     timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (uid, day)
 );
+-- Atividades sugeridas por pessoas e aprovadas na curadoria. Os ids começam em 1000 para nunca colidir com as do banco fixo.
+CREATE TABLE IF NOT EXISTS custom_activities (
+  id       integer GENERATED ALWAYS AS IDENTITY (START WITH 1000) PRIMARY KEY,
+  theme    text NOT NULL,
+  minutes  integer NOT NULL,
+  contexts text[] NOT NULL,
+  title    text NOT NULL,
+  author   text REFERENCES users(uid) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS suggestions (
+  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  uid         text REFERENCES users(uid) ON DELETE SET NULL,
+  title       text NOT NULL,
+  theme       text NOT NULL,
+  contexts    text[] NOT NULL,
+  minutes     integer NOT NULL,
+  status      text NOT NULL DEFAULT 'pending',
+  activity_id integer,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS reports (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   reporter   text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,

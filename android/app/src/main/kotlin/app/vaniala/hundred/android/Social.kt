@@ -116,7 +116,8 @@ fun PersonScreen(session: Session, handle: String, onBack: () -> Unit) {
             }
             return@Screen
         }
-        Text(current.name, style = MaterialTheme.typography.headlineSmall)
+        Text(current.name + if (current.collaborator) " 🤝" else "", style = MaterialTheme.typography.headlineSmall)
+        if (current.collaborator) Text("Colaborador: sugeriu atividade aprovada", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
         Text("🏅 ${current.level.name} · 🔥 ${current.streak} dias · ⭐ ${current.points} pontos · ${current.done} feitas · ${current.followers} seguidores")
         if (!current.mine) {
             if (following) OutlinedButton({

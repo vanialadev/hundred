@@ -3,10 +3,11 @@ import Fastify from 'fastify';
 import { billingRoutes } from './billing.js';
 import { calendarRoutes } from './calendar.js';
 import { socialRoutes } from './social.js';
+import { adminRoutes, loadCustomActivities, suggestionRoutes } from './suggestions.js';
 import { todayRoutes } from './today.js';
 import { userRoutes } from './users.js';
 
-export async function buildApp({ db, verifyToken, webhookSecret = '', logger = false }) {
+export async function buildApp({ db, verifyToken, webhookSecret = '', adminToken = '', logger = false }) {
   const app = Fastify({ logger, bodyLimit: 64 * 1024 });
 
   app.setErrorHandler((error, request, reply) => {
@@ -18,7 +19,9 @@ export async function buildApp({ db, verifyToken, webhookSecret = '', logger = f
   const privacy = await readFile(new URL('./privacy.html', import.meta.url), 'utf8');
   app.get('/privacidade', async (request, reply) => reply.type('text/html; charset=utf-8').send(privacy));
   app.get('/health', async () => ({ ok: true }));
+  await loadCustomActivities(db);
   await app.register(billingRoutes, { db, webhookSecret });
+  await app.register(adminRoutes, { db, adminToken });
   // Tudo daqui para baixo exige o token do Firebase.
   await app.register(async (secured) => {
     secured.addHook('onRequest', async (request, reply) => {
@@ -33,6 +36,7 @@ export async function buildApp({ db, verifyToken, webhookSecret = '', logger = f
     await secured.register(todayRoutes, { db });
     await secured.register(socialRoutes, { db });
     await secured.register(calendarRoutes, { db });
+    await secured.register(suggestionRoutes, { db });
   });
   return app;
 }

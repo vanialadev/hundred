@@ -54,6 +54,17 @@ class SocialTest {
     }
 
     @Test
+    fun sugestaoValidaAntesDeEnviar() = runTest {
+        val seen = mutableListOf<String>()
+        val repo = repository(HttpStatusCode.NoContent, "", seen)
+        assertEquals("Descreva a atividade em pelo menos 5 letras.", repo.suggest("oi", null, setOf(Context.ALONE), 30))
+        assertEquals("Escolha com quem dá para fazer.", repo.suggest("Faça um bolo", null, emptySet(), 30))
+        assertEquals(emptyList(), seen)
+        assertNull(repo.suggest("Faça um bolo", Theme.FOOD, setOf(Context.ALONE), 30))
+        assertEquals(listOf("POST /suggestions"), seen)
+    }
+
+    @Test
     fun denunciaExigeMotivo() = runTest {
         assertEquals("Conte o motivo.", repository(HttpStatusCode.NoContent, "").report("caio_2", " "))
         assertNull(repository(HttpStatusCode.NoContent, "").report("caio_2", "Spam"))

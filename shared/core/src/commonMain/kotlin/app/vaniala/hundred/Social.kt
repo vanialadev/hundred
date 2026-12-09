@@ -19,6 +19,7 @@ data class Person(
     val followers: Int,
     val following: Boolean,
     val mine: Boolean,
+    val collaborator: Boolean = false,
     val recent: List<Recent> = emptyList(),
 )
 
@@ -56,3 +57,16 @@ data class CalendarDay(
 
 @Serializable
 data class ReplayResult(val gained: Int, val points: Int, val level: Level)
+
+@Serializable
+data class SuggestionBody(val title: String, val theme: String, val contexts: List<String>, val minutes: Int)
+
+@Serializable
+data class MySuggestion(val title: String, val status: String) {
+    val statusLabel: String
+        get() = when (status) {
+            "approved" -> "Aprovada ✓"
+            "rejected" -> "Não aprovada"
+            else -> "Em análise"
+        }
+}
