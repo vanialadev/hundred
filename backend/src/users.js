@@ -1,11 +1,4 @@
-export async function userRoutes(app, { db, verifyToken }) {
-  app.addHook('onRequest', async (request, reply) => {
-    const [scheme, token] = (request.headers.authorization ?? '').split(' ');
-    const identity = scheme === 'Bearer' && token ? await verifyToken(token).catch(() => null) : null;
-    if (!identity) return reply.code(401).send({ error: 'Entre de novo.' });
-    request.identity = identity;
-  });
-
+export async function userRoutes(app, { db }) {
   // A primeira chamada de quem acabou de se cadastrar cria o registro.
   app.get('/me', async ({ identity }) => {
     const { rows } = await db.query(

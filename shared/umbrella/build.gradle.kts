@@ -1,7 +1,7 @@
 // Só iOS: junta todos os módulos num framework único ("Shared").
 plugins { kotlin("multiplatform") }
 
-val modules = listOf("core", "network", "feature-auth")
+val modules = listOf("core", "network", "feature-auth", "feature-today")
 
 kotlin {
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->

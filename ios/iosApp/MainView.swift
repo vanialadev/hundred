@@ -3,28 +3,48 @@ import Shared
 
 struct MainView: View {
     @EnvironmentObject var session: Session
+    /// nil = carregando; false = primeira vez, precisa escolher.
+    @State private var chosen: Bool?
+    @State private var error: String?
+    @State private var editing = false
 
     var body: some View {
-        TabView {
-            NavigationStack { TodayView() }
-                .tabItem { Label("Hoje", systemImage: "checkmark.circle.fill") }
-            NavigationStack { ProfileView() }
-                .tabItem { Label("Perfil", systemImage: "person.fill") }
-        }
-        .task { try? await session.auth.checkSession() }
-    }
-}
-
-struct TodayView: View {
-    @EnvironmentObject var session: Session
-
-    var body: some View {
-        Screen(title: "Hoje") {
-            Section("Olá, \(session.user?.name ?? "")!") {
-                Text("Sua atividade do dia").font(.headline)
-                Text("Em breve: uma coisa nova para fazer todo dia, com pontos e sequência.")
+        Group {
+            if chosen == nil {
+                NavigationStack {
+                    Screen(title: "Hundred") {
+                        if let error {
+                            ErrorText(message: error)
+                            MainButton(title: "Tentar de novo") { await load() }
+                        } else {
+                            ProgressView().frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+            } else if chosen == false {
+                NavigationStack { PreferencesView(first: true) { chosen = true } }
+            } else {
+                TabView {
+                    NavigationStack { TodayView() }
+                        .tabItem { Label("Hoje", systemImage: "checkmark.circle.fill") }
+                    NavigationStack { ProfileView() }
+                        .tabItem { Label("Perfil", systemImage: "person.fill") }
+                }
             }
         }
+        .task { await load() }
+    }
+
+    @MainActor
+    private func load() async {
+        error = nil
+        try? await session.auth.checkSession()
+        guard let result = try? await session.today.preferences() else {
+            error = "Algo deu errado. Tente de novo."
+            return
+        }
+        error = result.error
+        if let value = result.preferences { chosen = !value.contexts.isEmpty }
     }
 }
 
@@ -39,6 +59,9 @@ struct ProfileView: View {
             Section {
                 Text(session.user?.name ?? "").font(.headline)
                 Text(session.user?.email ?? "").foregroundStyle(.secondary)
+            }
+            Section {
+                NavigationLink("Minhas preferências") { PreferencesView(first: false) {} }
             }
             Section("Tema") {
                 Picker("Tema", selection: $session.appearance) {

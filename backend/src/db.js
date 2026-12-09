@@ -7,6 +7,21 @@ CREATE TABLE IF NOT EXISTS users (
   email      text NOT NULL DEFAULT '',
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- O que a pessoa escolheu: com quem faz as atividades e de que assuntos gosta.
+CREATE TABLE IF NOT EXISTS user_prefs (
+  uid      text PRIMARY KEY REFERENCES users(uid) ON DELETE CASCADE,
+  contexts text[] NOT NULL,
+  themes   text[] NOT NULL
+);
+-- A atividade que cada pessoa recebeu em cada dia.
+CREATE TABLE IF NOT EXISTS daily_picks (
+  uid         text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  day         date NOT NULL,
+  activity_id integer NOT NULL,
+  swaps       integer NOT NULL DEFAULT 0,
+  done_at     timestamptz,
+  PRIMARY KEY (uid, day)
+);
 `;
 
 export async function openDb({ url, dataDir } = {}) {
