@@ -28,7 +28,24 @@ export async function hasLiveChallenge(db, uid, day) {
   return (await db.query(`SELECT 1 FROM challenges WHERE day = $2 AND status = 'accepted' AND (from_uid = $1 OR to_uid = $1)`, [uid, day])).rowCount > 0;
 }
 
-export async function challengeRoutes(app, { db }) {
+/** Avisa o amigo: quando alguém faz a atividade do desafio, ou quando os dois fizeram e o bônus saiu. */
+export async function notifyProgress(db, push, uid, day) {
+  const { rows } = await db.query(
+    `SELECT c.id, c.activity_id, CASE WHEN c.from_uid = $1 THEN c.to_uid ELSE c.from_uid END AS partner,
+            (SELECT coalesce(handle, name) FROM users WHERE uid = $1) AS me,
+            EXISTS (SELECT 1 FROM daily_picks p WHERE p.uid = (CASE WHEN c.from_uid = $1 THEN c.to_uid ELSE c.from_uid END)
+                      AND p.day = c.day AND p.activity_id = c.activity_id AND p.done_at IS NOT NULL) AS partner_done
+       FROM challenges c WHERE c.day = $2 AND c.status = 'accepted' AND (c.from_uid = $1 OR c.to_uid = $1)`,
+    [uid, day],
+  );
+  for (const r of rows) {
+    await push.send(r.partner, r.partner_done
+      ? { title: 'Desafio cumprido! 🎉', body: `Você e ${r.me} fizeram. +${CHALLENGE_BONUS} pontos para cada.`, data: { kind: 'challenge' } }
+      : { title: 'Seu amigo já fez! 🤝', body: `${r.me} fez a atividade do desafio. Falta você!`, data: { kind: 'challenge' } });
+  }
+}
+
+export async function challengeRoutes(app, { db, push }) {
   const blocked = async (a, b) =>
     (await db.query('SELECT 1 FROM blocks WHERE (uid = $1 AND blocked = $2) OR (uid = $2 AND blocked = $1)', [a, b])).rowCount > 0;
 
@@ -66,6 +83,8 @@ export async function challengeRoutes(app, { db }) {
     const { rowCount } = await db.query(
       'INSERT INTO challenges (from_uid, to_uid, day, activity_id) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING', [identity.uid, friend.uid, day, pick.activity_id]);
     if (!rowCount) return reply.code(409).send({ error: 'Você já desafiou essa pessoa hoje.' });
+    const me = (await db.query('SELECT coalesce(handle, name) AS who FROM users WHERE uid = $1', [identity.uid])).rows[0].who;
+    await push.send(friend.uid, { title: 'Você foi desafiado! 🤝', body: `${me} te desafiou para a atividade de hoje.`, data: { kind: 'challenge' } });
     return reply.code(204).send();
   });
 
@@ -81,6 +100,8 @@ export async function challengeRoutes(app, { db }) {
          ON CONFLICT (uid, day) DO UPDATE SET activity_id = EXCLUDED.activity_id`, [identity.uid, day, c.activity_id]);
       await tx.query(`UPDATE challenges SET status = 'accepted' WHERE id = $1`, [c.id]);
     });
+    const me = (await db.query('SELECT coalesce(handle, name) AS who FROM users WHERE uid = $1', [identity.uid])).rows[0].who;
+    await push.send(c.from_uid, { title: 'Desafio aceito! 🤝', body: `${me} aceitou seu desafio. Mãos à obra!`, data: { kind: 'challenge' } });
     return reply.code(204).send();
   });
 

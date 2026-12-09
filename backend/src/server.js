@@ -1,6 +1,7 @@
 import { buildApp } from './app.js';
 import { openDb } from './db.js';
 import { firebaseVerifier } from './firebase.js';
+import { pushFromEnv } from './push.js';
 
 const env = process.env;
 const production = env.NODE_ENV === 'production';
@@ -13,6 +14,7 @@ const app = await buildApp({
   db,
   verifyToken: firebaseVerifier({ projectId: env.FIREBASE_PROJECT_ID, emulator }),
   webhookSecret: env.REVENUECAT_WEBHOOK_SECRET, adminToken: env.ADMIN_TOKEN,
+  push: pushFromEnv({ db }),
   logger: true,
 });
 app.addHook('onClose', () => db.close());
