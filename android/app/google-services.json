@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "1083924462581",
+    "project_id": "vaniala-hundred",
+    "storage_bucket": "vaniala-hundred.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1083924462581:android:a19c43209930dfeff9febc",
+        "android_client_info": { "package_name": "app.vaniala.hundred" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "AIzaSyB4OScUfbqtZmM8TZENjj4qyThxaFqJFZk" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

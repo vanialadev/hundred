@@ -43,6 +43,9 @@ class SocialRepository(private val api: Api) {
     suspend fun answerChallenge(id: Int, accept: Boolean): String? = errorOf { api.answerChallenge(id, accept) }
     suspend fun following(): Loaded<List<Followed>> = load { api.following() }
 
+    suspend fun registerDevice(token: String, platform: String): String? = errorOf { api.registerDevice(token, platform) }
+    suspend fun unregisterDevice(token: String): String? = errorOf { api.unregisterDevice(token) }
+
     private suspend fun <T> load(block: suspend () -> T): Loaded<T> {
         var value: T? = null
         val error = errorOf { value = block() }

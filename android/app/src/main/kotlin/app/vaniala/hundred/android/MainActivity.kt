@@ -46,10 +46,30 @@ class Session(application: Application) : AndroidViewModel(application) {
 
     /** Roda ao abrir o app logado e logo depois de entrar. */
     fun checkSession() {
-        viewModelScope.launch { auth.checkSession() }
+        viewModelScope.launch { auth.checkSession(); syncPush() }
+    }
+
+    /** Se a pessoa ligou os avisos, garante que o servidor conhece o token deste aparelho. */
+    fun syncPush() {
+        val context = getApplication<Application>()
+        if (user == null || !Push.isOn(context) || !Reminders.canNotify(context)) return
+        viewModelScope.launch { Push.token()?.let { social.registerDevice(it, "android") } }
+    }
+
+    /** Liga ou desliga os avisos do servidor neste aparelho. */
+    fun choosePush(on: Boolean) {
+        val context = getApplication<Application>()
+        Push.setOn(context, on)
+        viewModelScope.launch {
+            val token = Push.token() ?: return@launch
+            if (on) { Push.createChannel(context); social.registerDevice(token, "android") } else social.unregisterDevice(token)
+        }
     }
 
     fun logout() {
+        // Tira o aparelho da lista antes de perder a sessão.
+        val context = getApplication<Application>()
+        if (Push.isOn(context)) viewModelScope.launch { Push.token()?.let { social.unregisterDevice(it) } }
         auth.logout()
         WidgetState.clear(getApplication())
         user = null

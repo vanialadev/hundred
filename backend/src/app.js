@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import Fastify from 'fastify';
 import { billingRoutes } from './billing.js';
 import { calendarRoutes } from './calendar.js';
+import { deviceRoutes, internalRoutes } from './devices.js';
+import { noPush } from './push.js';
 import { challengeRoutes } from './challenges.js';
 import { trailRoutes } from './trailRoutes.js';
 import { socialRoutes } from './social.js';
@@ -9,7 +11,7 @@ import { adminRoutes, loadCustomActivities, suggestionRoutes } from './suggestio
 import { todayRoutes } from './today.js';
 import { userRoutes } from './users.js';
 
-export async function buildApp({ db, verifyToken, webhookSecret = '', adminToken = '', logger = false }) {
+export async function buildApp({ db, verifyToken, webhookSecret = '', adminToken = '', push = noPush(), logger = false }) {
   const app = Fastify({ logger, bodyLimit: 64 * 1024 });
 
   app.setErrorHandler((error, request, reply) => {
@@ -24,6 +26,7 @@ export async function buildApp({ db, verifyToken, webhookSecret = '', adminToken
   await loadCustomActivities(db);
   await app.register(billingRoutes, { db, webhookSecret });
   await app.register(adminRoutes, { db, adminToken });
+  await app.register(internalRoutes, { db, push, adminToken });
   // Tudo daqui para baixo exige o token do Firebase.
   await app.register(async (secured) => {
     secured.addHook('onRequest', async (request, reply) => {
@@ -35,12 +38,13 @@ export async function buildApp({ db, verifyToken, webhookSecret = '', adminToken
       await db.query('INSERT INTO users (uid, name, email) VALUES ($1, $2, $3) ON CONFLICT (uid) DO NOTHING', [identity.uid, identity.name, identity.email]);
     });
     await secured.register(userRoutes, { db });
-    await secured.register(todayRoutes, { db });
+    await secured.register(todayRoutes, { db, push });
     await secured.register(socialRoutes, { db });
     await secured.register(calendarRoutes, { db });
     await secured.register(suggestionRoutes, { db });
     await secured.register(trailRoutes, { db });
-    await secured.register(challengeRoutes, { db });
+    await secured.register(challengeRoutes, { db, push });
+    await secured.register(deviceRoutes, { db });
   });
   return app;
 }

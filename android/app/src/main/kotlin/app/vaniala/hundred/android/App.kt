@@ -120,6 +120,7 @@ private fun ProfileScreen(session: Session, onPreferences: () -> Unit, onSuggest
         MainButton("Minhas preferências", onClick = onPreferences)
         MainButton("Sugerir atividade", onClick = onSuggest)
         ReminderSection()
+        PushSection(session)
         PublicProfileSection(session)
         ErrorText(action.error)
         MainButton("Sair da conta", enabled = !action.busy) { session.logout() }

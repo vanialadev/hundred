@@ -79,6 +79,14 @@ CREATE TABLE IF NOT EXISTS challenges (
   created_at  timestamptz NOT NULL DEFAULT now(),
   UNIQUE (from_uid, to_uid, day)
 );
+-- Aparelhos que aceitaram notificações (token do Firebase Cloud Messaging).
+CREATE TABLE IF NOT EXISTS devices (
+  token      text PRIMARY KEY,
+  uid        text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  platform   text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS devices_uid ON devices (uid);
 CREATE TABLE IF NOT EXISTS reports (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   reporter   text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
