@@ -79,6 +79,28 @@ test('lembrete de sequência só vai para quem tem 2+ dias e não fez hoje', asy
   assert.equal((await app.inject({ method: 'POST', url: '/internal/streak-reminders', headers: { authorization: 'Bearer adm' } })).statusCode, 200);
 });
 
+test('iPhone: token da Apple vira token FCM e some ao desligar', async () => {
+  const bia = await person('bia12');
+  const apple = 'a'.repeat(64);
+  assert.equal((await bia('PUT', '/devices', { token: apple, platform: 'ios', sandbox: true })).statusCode, 204);
+  const row = (await db.query(`SELECT token, apns FROM devices WHERE uid = 'bia12'`)).rows[0];
+  assert.equal(row.apns, apple);
+  assert.equal((await bia('DELETE', '/devices', { token: apple })).statusCode, 204);
+  assert.equal((await db.query(`SELECT 1 FROM devices WHERE uid = 'bia12'`)).rowCount, 0);
+  // Troca de token pelo Firebase (simulada).
+  const { privateKey } = await generateKeyPair('RS256', { extractable: true });
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, body: String(options.body) });
+    if (url.includes('oauth2')) return { ok: true, json: async () => ({ access_token: 'tok', expires_in: 3600 }) };
+    return { ok: true, json: async () => ({ results: [{ apns_token: apple, status: 'OK', registration_token: 'fcm-token-novo' }] }) };
+  };
+  const real = firebasePush({ db, serviceAccount: { client_email: 'a@b', project_id: 'p', private_key: await exportPKCS8(privateKey) }, fetchImpl, log: { error() {} } });
+  assert.equal(await real.importApns(apple, true), 'fcm-token-novo');
+  assert.match(calls[1].body, /"sandbox":true/);
+  assert.match(calls[1].body, /app\.vaniala\.hundred/);
+});
+
 test('FCM: pede token OAuth, envia e esquece aparelho morto', async () => {
   const { privateKey } = await generateKeyPair('RS256', { extractable: true });
   const serviceAccount = { client_email: 'svc@x.iam.gserviceaccount.com', project_id: 'proj', private_key: await exportPKCS8(privateKey) };

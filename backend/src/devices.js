@@ -3,14 +3,18 @@ import { dayOf } from './today.js';
 import { streak } from './scoring.js';
 
 /** Aparelhos que recebem notificação. Quem desliga ou sai do app remove o token. */
-export async function deviceRoutes(app, { db }) {
+export async function deviceRoutes(app, { db, push }) {
   app.put('/devices', {
-    schema: { body: { type: 'object', required: ['token', 'platform'], properties: { token: { type: 'string', minLength: 20, maxLength: 4096 }, platform: { type: 'string', enum: ['android', 'ios'] } } } },
+    schema: { body: { type: 'object', required: ['token', 'platform'], properties: { token: { type: 'string', minLength: 20, maxLength: 4096 }, platform: { type: 'string', enum: ['android', 'ios'] }, sandbox: { type: 'boolean' } } } },
   }, async ({ identity, body }, reply) => {
+    // No iPhone o app entrega o token da Apple; guardamos o token FCM equivalente (e o da Apple, para poder remover).
+    const apns = body.platform === 'ios' ? body.token : null;
+    const token = apns ? await push.importApns(apns, body.sandbox === true) : body.token;
+    if (!token) return reply.code(502).send({ error: 'Não deu para ligar os avisos agora. Tente de novo mais tarde.' });
     await db.query(
-      `INSERT INTO devices (token, uid, platform) VALUES ($1, $2, $3)
-       ON CONFLICT (token) DO UPDATE SET uid = EXCLUDED.uid, platform = EXCLUDED.platform, updated_at = now()`,
-      [body.token, identity.uid, body.platform],
+      `INSERT INTO devices (token, uid, platform, apns) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (token) DO UPDATE SET uid = EXCLUDED.uid, platform = EXCLUDED.platform, apns = EXCLUDED.apns, updated_at = now()`,
+      [token, identity.uid, body.platform, apns],
     );
     return reply.code(204).send();
   });
@@ -18,7 +22,7 @@ export async function deviceRoutes(app, { db }) {
   app.delete('/devices', {
     schema: { body: { type: 'object', required: ['token'], properties: { token: { type: 'string', maxLength: 4096 } } } },
   }, async ({ identity, body }, reply) => {
-    await db.query('DELETE FROM devices WHERE token = $1 AND uid = $2', [body.token, identity.uid]);
+    await db.query('DELETE FROM devices WHERE (token = $1 OR apns = $1) AND uid = $2', [body.token, identity.uid]);
     return reply.code(204).send();
   });
 }

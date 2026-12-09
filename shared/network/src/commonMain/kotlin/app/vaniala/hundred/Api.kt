@@ -32,7 +32,7 @@ internal data class Session(val name: String, val email: String, val idToken: St
 private data class ErrorBody(val error: String)
 
 @Serializable
-private data class DeviceBody(val token: String, val platform: String = "")
+private data class DeviceBody(val token: String, val platform: String = "", val sandbox: Boolean = false)
 
 @Serializable
 private data class HandleBody(val handle: String)
@@ -142,7 +142,7 @@ class Api(
     suspend fun challenge(handle: String) { send(HttpMethod.Post, "/challenges", HandleBody(handle)) }
     suspend fun answerChallenge(id: Int, accept: Boolean) { send(HttpMethod.Post, "/challenges/$id/${if (accept) "accept" else "decline"}") }
 
-    suspend fun registerDevice(token: String, platform: String) { send(HttpMethod.Put, "/devices", DeviceBody(token, platform)) }
+    suspend fun registerDevice(token: String, platform: String, sandbox: Boolean = false) { send(HttpMethod.Put, "/devices", DeviceBody(token, platform, sandbox)) }
     suspend fun unregisterDevice(token: String) { send(HttpMethod.Delete, "/devices", DeviceBody(token, "")) }
 
     private suspend fun <T> firebase(block: suspend () -> T): T = try {
