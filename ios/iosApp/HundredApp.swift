@@ -49,7 +49,7 @@ final class Session: ObservableObject {
     }
 
     init() {
-        let url = Bundle.main.object(forInfoDictionaryKey: "API_URL") as? String ?? "http://localhost:3101"
+        let url = Bundle.main.object(forInfoDictionaryKey: "API_URL") as? String ?? "https://vaniala-hundred.onrender.com"
         let key = Bundle.main.object(forInfoDictionaryKey: "FIREBASE_API_KEY") as? String ?? ""
         let emulator = Bundle.main.object(forInfoDictionaryKey: "FIREBASE_EMULATOR") as? String ?? ""
         api = Api(baseUrl: url, firebase: FirebaseConfig(apiKey: key, emulatorUrl: emulator), store: KeychainStore())

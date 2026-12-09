@@ -1,0 +1,33 @@
+[debug] [2026-12-09T08:22:17.419Z] ----------------------------------------------------------------------
+[debug] [2026-12-09T08:22:17.422Z] Command:       /opt/homebrew/Cellar/node@24/24.23.0_1/bin/node /Users/realmeida/money/hundred/.tools/npm-cache/_npx/e05a72ff2428b88b/node_modules/.bin/firebase emulators:start --only auth --project demo-hundred
+[debug] [2026-12-09T08:22:17.422Z] CLI Version:   14.27.0
+[debug] [2026-12-09T08:22:17.422Z] Platform:      darwin
+[debug] [2026-12-09T08:22:17.422Z] Node Version:  v24.23.0
+[debug] [2026-12-09T08:22:17.422Z] Time:          Wed Dec 09 2026 05:22:17 GMT-0300 (Brasilia Standard Time)
+[debug] [2026-12-09T08:22:17.422Z] ----------------------------------------------------------------------
+[debug] 
+[warn] ⚠  Could not find config (firebase.json) so using defaults. 
+[info] i  emulators: Starting emulators: auth {"metadata":{"emulator":{"name":"hub"},"message":"Starting emulators: auth"}}
+[info] i  emulators: Detected demo project ID "demo-hundred", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail. {"metadata":{"emulator":{"name":"hub"},"message":"Detected demo project ID \"demo-hundred\", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail."}}
+[debug] [2026-12-09T08:22:18.109Z] [logging] Logging Emulator only supports listening on one address (127.0.0.1). Not listening on ::1
+[debug] [2026-12-09T08:22:18.109Z] [auth] Authentication Emulator only supports listening on one address (127.0.0.1). Not listening on ::1
+[debug] [2026-12-09T08:22:18.110Z] assigned listening specs for emulators {"user":{"hub":[{"address":"127.0.0.1","family":"IPv4","port":4400},{"address":"::1","family":"IPv6","port":4400}],"ui":[{"address":"127.0.0.1","family":"IPv4","port":4000},{"address":"::1","family":"IPv6","port":4000}],"logging":[{"address":"127.0.0.1","family":"IPv4","port":4500}],"auth":[{"address":"127.0.0.1","family":"IPv4","port":9099}]},"metadata":{"message":"assigned listening specs for emulators"}}
+[debug] [2026-12-09T08:22:18.117Z] Emulator locator file path: /var/folders/bd/bvv73f9x1kn93x0rn0zrq0140000gp/T/hub-demo-hundred.json
+[debug] [2026-12-09T08:22:18.118Z] [hub] writing locator at /var/folders/bd/bvv73f9x1kn93x0rn0zrq0140000gp/T/hub-demo-hundred.json
+[debug] [2026-12-09T08:22:26.022Z] Could not find VSCode notification endpoint: FetchError: request to http://localhost:40001/vscode/notify failed, reason: . If you are not running the Firebase Data Connect VSCode extension, this is expected and not an issue.
+[info] 
+┌─────────────────────────────────────────────────────────────┐
+│ ✔  All emulators ready! It is now safe to connect your app. │
+│ i  View Emulator UI at http://127.0.0.1:4000/               │
+└─────────────────────────────────────────────────────────────┘
+
+┌────────────────┬────────────────┬────────────────────────────┐
+│ Emulator       │ Host:Port      │ View in Emulator UI        │
+├────────────────┼────────────────┼────────────────────────────┤
+│ Authentication │ 127.0.0.1:9099 │ http://127.0.0.1:4000/auth │
+└────────────────┴────────────────┴────────────────────────────┘
+  Emulator Hub host: 127.0.0.1 port: 4400
+  Other reserved ports: 4500
+
+Issues? Report them at https://github.com/firebase/firebase-tools/issues and attach the *-debug.log files.
+ 
