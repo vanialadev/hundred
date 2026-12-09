@@ -7,9 +7,13 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.request
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.Serializable
@@ -91,6 +95,12 @@ class Api(
     /** Cria o perfil no servidor no primeiro acesso e confere se o login salvo ainda vale. */
     suspend fun me(): User = send(HttpMethod.Get, "/me").body()
 
+    suspend fun preferences(): Preferences = send(HttpMethod.Get, "/prefs").body()
+    suspend fun savePreferences(value: Preferences): Preferences = send(HttpMethod.Put, "/prefs", value).body()
+    suspend fun today(): Today = send(HttpMethod.Get, "/today").body()
+    suspend fun markDone(): Today = send(HttpMethod.Post, "/today/done").body()
+    suspend fun swapToday(): Today = send(HttpMethod.Post, "/today/swap").body()
+
     private suspend fun <T> firebase(block: suspend () -> T): T = try {
         block()
     } catch (e: FirebaseFailure) {
@@ -120,11 +130,14 @@ class Api(
         }
     }
 
-    private suspend fun send(method: HttpMethod, path: String): HttpResponse {
-        var response = call(method, path)
+    private suspend inline fun <reified T> send(method: HttpMethod, path: String, payload: T): HttpResponse =
+        send(method, path) { contentType(ContentType.Application.Json); setBody(payload) }
+
+    private suspend fun send(method: HttpMethod, path: String, body: HttpRequestBuilder.() -> Unit = {}): HttpResponse {
+        var response = call(method, path, body)
         if (response.status.value == 401 && session != null) {
             renew()
-            response = call(method, path)
+            response = call(method, path, body)
         }
         if (response.status.isSuccess()) return response
         // Um 401 com o token recém-renovado é problema do servidor: não derruba a sessão.
@@ -132,10 +145,11 @@ class Api(
         throw ApiException(message ?: "O servidor respondeu com erro (${response.status.value}).")
     }
 
-    private suspend fun call(method: HttpMethod, path: String): HttpResponse = connected {
+    private suspend fun call(method: HttpMethod, path: String, body: HttpRequestBuilder.() -> Unit): HttpResponse = connected {
         client.request(baseUrl.trimEnd('/') + path) {
             this.method = method
             session?.let { bearerAuth(it.idToken) }
+            body()
         }
     }
 

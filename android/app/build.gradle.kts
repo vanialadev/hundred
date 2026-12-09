@@ -34,6 +34,7 @@ android {
 
 dependencies {
     implementation(project(":shared:feature-auth"))
+    implementation(project(":shared:feature-today"))
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
