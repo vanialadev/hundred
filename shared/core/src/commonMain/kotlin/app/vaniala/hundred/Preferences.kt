@@ -75,4 +75,5 @@ data class Today(
     val level: Level = Level(),
     val trail: TrailStatus? = null,
     val medal: Medal? = null,
+    val challengeBonus: Int = 0,
 )

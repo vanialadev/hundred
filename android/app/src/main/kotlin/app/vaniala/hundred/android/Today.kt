@@ -31,6 +31,7 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
     var today by remember { mutableStateOf<Today?>(null) }
     var attempt by remember { mutableStateOf(0) }
     var leveledUp by remember { mutableStateOf<Today?>(null) }
+    var challengeBonus by remember { mutableStateOf(0) }
     var medal by remember { mutableStateOf<app.vaniala.hundred.Medal?>(null) }
     val action = rememberAction()
     LaunchedEffect(attempt) { action.run { session.today.today().also { today = it.today }.error } }
@@ -58,6 +59,7 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
                 Text("Cerca de ${current.activity.minutes} min · +${current.activity.points} pontos", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        ChallengesSection(session, canInvite = !current.done, version = attempt) { attempt++ }
         ErrorText(action.error)
         if (current.done) {
             Text("Muito bem! Amanhã tem outra.")
@@ -72,6 +74,7 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
                         r.today?.let { new ->
                             if (new.level.index > current.level.index) leveledUp = new
                             if (new.medal != null) medal = new.medal
+                            if (new.challengeBonus > 0) challengeBonus = new.challengeBonus
                             today = new
                         }
                     }.error
@@ -86,6 +89,12 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
         OutlinedButton(onTrails, modifier = Modifier.fillMaxWidth()) { Text("Trilhas de 7 dias") }
         if (current.plan.showsAds) AdBanner()
     }
+    if (challengeBonus > 0) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { challengeBonus = 0 },
+        title = { Text("🤝 Desafio cumprido!") },
+        text = { Text("Vocês dois fizeram. Você ganhou +$challengeBonus pontos.") },
+        confirmButton = { androidx.compose.material3.TextButton({ challengeBonus = 0 }) { Text("Oba!") } },
+    )
     medal?.let { earned ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { medal = null },

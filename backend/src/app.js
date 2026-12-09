@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import Fastify from 'fastify';
 import { billingRoutes } from './billing.js';
 import { calendarRoutes } from './calendar.js';
+import { challengeRoutes } from './challenges.js';
 import { trailRoutes } from './trailRoutes.js';
 import { socialRoutes } from './social.js';
 import { adminRoutes, loadCustomActivities, suggestionRoutes } from './suggestions.js';
@@ -39,6 +40,7 @@ export async function buildApp({ db, verifyToken, webhookSecret = '', adminToken
     await secured.register(calendarRoutes, { db });
     await secured.register(suggestionRoutes, { db });
     await secured.register(trailRoutes, { db });
+    await secured.register(challengeRoutes, { db });
   });
   return app;
 }

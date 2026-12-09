@@ -68,6 +68,17 @@ CREATE TABLE IF NOT EXISTS trail_runs (
   started_day date NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS trail_runs_active ON trail_runs (uid) WHERE status = 'active';
+-- Desafio: dois amigos fazem a mesma atividade no mesmo dia e, se os dois fizerem, cada um ganha bônus.
+CREATE TABLE IF NOT EXISTS challenges (
+  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  from_uid    text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  to_uid      text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  day         date NOT NULL,
+  activity_id integer NOT NULL,
+  status      text NOT NULL DEFAULT 'pending',
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (from_uid, to_uid, day)
+);
 CREATE TABLE IF NOT EXISTS reports (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   reporter   text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
