@@ -25,6 +25,9 @@ android {
         val firebaseEmulator = providers.gradleProperty("firebaseEmulator").getOrElse("")
         buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")
         buildConfigField("String", "FIREBASE_EMULATOR", "\"$firebaseEmulator\"")
+        // Chave pública do RevenueCat para Android (começa com goog_). Vazia = compra desligada. Ex.: -PrevenuecatKey=goog_xxx ou em ~/.gradle/gradle.properties.
+        val revenuecatKey = providers.gradleProperty("revenuecatKey").getOrElse("")
+        buildConfigField("String", "REVENUECAT_KEY", "\"$revenuecatKey\"")
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
@@ -42,6 +45,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.revenuecat.purchases:purchases:8.10.6")
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-messaging")
 }

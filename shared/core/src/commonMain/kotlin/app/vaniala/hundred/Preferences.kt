@@ -77,4 +77,6 @@ data class Today(
     val medal: Medal? = null,
     val challengeBonus: Int = 0,
     val canWatchAd: Boolean = false,
+    /** Id da pessoa (o mesmo do Firebase), usado para ligar a compra ao servidor. */
+    val uid: String = "",
 )

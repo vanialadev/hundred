@@ -9,6 +9,8 @@
     <!-- Identificador de teste do Google. Trocar pelo do AdMob de verdade antes de publicar. -->
     <key>GADApplicationIdentifier</key>
     <string>ca-app-pub-3940256099942544~1458002511</string>
+    <key>REVENUECAT_KEY</key>
+    <string>$(REVENUECAT_KEY)</string>
     <key>API_URL</key>
     <string>$(API_URL)</string>
     <key>NSAppTransportSecurity</key>

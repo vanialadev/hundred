@@ -71,3 +71,15 @@ iPhone: precisa do SDK do Firebase, de uma chave APNs (conta Apple paga) e de li
 - Para compilar o Android no seu computador: baixe o `google-services.json` do Firebase (Configurações do projeto > seus apps) e ponha em `android/app/`. Há um `google-services.json.example` mostrando o formato.
 - No GitHub Actions o arquivo vem do segredo `GOOGLE_SERVICES_JSON`.
 - A chave da conta de serviço só existe no Render (`FIREBASE_SERVICE_ACCOUNT`).
+
+## Premium (RevenueCat)
+
+O app já tem a tela de assinatura (Android e iPhone) e o servidor já liga o Premium pelo aviso do RevenueCat. Falta só ligar as contas:
+1. RevenueCat: crie o projeto, os produtos (mensal R$ 9,90 e anual R$ 59,90) e uma Offering "current" com os dois pacotes.
+2. Google Play Console e App Store Connect: crie as assinaturas com os mesmos ids e ligue-as ao RevenueCat.
+3. Aviso ao servidor: no RevenueCat > Integrations > Webhooks, URL `https://vaniala-hundred.onrender.com/webhooks/revenuecat` e Authorization `Bearer <REVENUECAT_WEBHOOK_SECRET do Render>`.
+4. Chaves públicas do SDK: Android `-PrevenuecatKey=goog_...` (ou em `~/.gradle/gradle.properties`); iPhone, build setting `REVENUECAT_KEY` (`appl_...`). Sem a chave, a tela mostra "ainda não disponível".
+
+## Anúncios (AdMob)
+
+Hoje usam os blocos de teste do Google. Para valer: crie o app e os blocos no AdMob e troque os ids em `Ads.kt`/`Ads.swift` e o App ID no `AndroidManifest.xml` e no `Info.plist`.
