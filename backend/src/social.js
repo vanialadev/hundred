@@ -2,6 +2,7 @@ import { BY_ID as byId } from './activities.js';
 import { levelOf } from './levels.js';
 import { pointsFor, statsOf } from './scoring.js';
 import { dayOf } from './today.js';
+import { medalsOf } from './trailState.js';
 
 const REACTIONS = ['clap', 'fire', 'heart'];
 const HANDLE = /^[a-z0-9_]{3,20}$/;
@@ -55,7 +56,7 @@ export async function socialRoutes(app, { db }) {
     const followers = (await db.query('SELECT count(*)::int AS n FROM follows WHERE followee = $1', [user.uid])).rows[0].n;
     const collaborator = (await db.query(`SELECT 1 FROM suggestions WHERE uid = $1 AND status = 'approved' LIMIT 1`, [user.uid])).rowCount > 0;
     return {
-      handle: user.handle, name: user.name, collaborator, ...stats, followers, following, mine: user.uid === identity.uid,
+      handle: user.handle, name: user.name, collaborator, medals: await medalsOf(db, user.uid), ...stats, followers, following, mine: user.uid === identity.uid,
       recent: recent.map((row) => ({ day: row.day, title: byId.get(row.activity_id)?.title ?? '' })),
     };
   });

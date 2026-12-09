@@ -128,6 +128,10 @@ class Api(
     suspend fun suggest(body: SuggestionBody) { send(HttpMethod.Post, "/suggestions", body) }
     suspend fun mySuggestions(): List<MySuggestion> = send(HttpMethod.Get, "/suggestions").body()
 
+    suspend fun trails(): List<TrailInfo> = send(HttpMethod.Get, "/trails").body()
+    suspend fun startTrail(id: String) { send(HttpMethod.Post, "/trails/$id/start") }
+    suspend fun leaveTrail() { send(HttpMethod.Delete, "/trails/active") }
+
     private suspend fun <T> firebase(block: suspend () -> T): T = try {
         block()
     } catch (e: FirebaseFailure) {

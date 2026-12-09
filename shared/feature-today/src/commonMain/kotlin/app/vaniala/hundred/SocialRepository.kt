@@ -34,6 +34,10 @@ class SocialRepository(private val api: Api) {
 
     suspend fun mySuggestions(): Loaded<List<MySuggestion>> = load { api.mySuggestions() }
 
+    suspend fun trails(): Loaded<List<TrailInfo>> = load { api.trails() }
+    suspend fun startTrail(id: String): String? = errorOf { api.startTrail(id) }
+    suspend fun leaveTrail(): String? = errorOf { api.leaveTrail() }
+
     private suspend fun <T> load(block: suspend () -> T): Loaded<T> {
         var value: T? = null
         val error = errorOf { value = block() }
