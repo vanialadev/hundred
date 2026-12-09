@@ -1,0 +1,50 @@
+package app.vaniala.hundred
+
+import kotlinx.serialization.Serializable
+
+/** Com quem a pessoa faz as atividades. Os ids são os mesmos do backend. */
+@Serializable
+enum class Context(val id: String, val title: String) {
+    @kotlinx.serialization.SerialName("alone") ALONE("alone", "Sozinho(a)"),
+    @kotlinx.serialization.SerialName("partner") PARTNER("partner", "Com parceiro(a)"),
+    @kotlinx.serialization.SerialName("mother") MOTHER("mother", "Com a mãe"),
+    @kotlinx.serialization.SerialName("father") FATHER("father", "Com o pai"),
+    @kotlinx.serialization.SerialName("sibling") SIBLING("sibling", "Com irmão ou irmã"),
+    @kotlinx.serialization.SerialName("friends") FRIENDS("friends", "Com amigos"),
+    @kotlinx.serialization.SerialName("kids") KIDS("kids", "Com crianças"),
+    @kotlinx.serialization.SerialName("work") WORK("work", "No trabalho"),
+    @kotlinx.serialization.SerialName("family") FAMILY("family", "Com a família"),
+}
+
+/** Assuntos de que a pessoa gosta. */
+@Serializable
+enum class Theme(val id: String, val title: String) {
+    @kotlinx.serialization.SerialName("esporte") SPORT("esporte", "Esporte"),
+    @kotlinx.serialization.SerialName("livros") BOOKS("livros", "Livros"),
+    @kotlinx.serialization.SerialName("cinema") CINEMA("cinema", "Cinema"),
+    @kotlinx.serialization.SerialName("musica") MUSIC("musica", "Música"),
+    @kotlinx.serialization.SerialName("culinaria") FOOD("culinaria", "Culinária"),
+    @kotlinx.serialization.SerialName("viagem") TRAVEL("viagem", "Viagem"),
+    @kotlinx.serialization.SerialName("arte") ART("arte", "Arte"),
+    @kotlinx.serialization.SerialName("natureza") NATURE("natureza", "Natureza"),
+    @kotlinx.serialization.SerialName("jogos") GAMES("jogos", "Jogos"),
+    @kotlinx.serialization.SerialName("bemestar") WELLBEING("bemestar", "Bem-estar"),
+    @kotlinx.serialization.SerialName("aprender") LEARNING("aprender", "Aprender"),
+    @kotlinx.serialization.SerialName("casa") HOME("casa", "Casa"),
+    @kotlinx.serialization.SerialName("danca") DANCE("danca", "Dança"),
+}
+
+@Serializable
+data class Preferences(val contexts: List<Context> = emptyList(), val themes: List<Theme> = emptyList())
+
+@Serializable
+data class Activity(val id: Int, val title: String, val minutes: Int, val points: Int, val theme: String)
+
+@Serializable
+data class Today(
+    val activity: Activity,
+    val done: Boolean,
+    val swapsLeft: Int,
+    val points: Int,
+    val streak: Int,
+)

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -46,31 +47,38 @@ fun App(session: Session) {
 @Composable
 private fun Home(session: Session) {
     var tab by rememberSaveable { mutableStateOf(0) }
-    LaunchedEffect(Unit) { session.checkSession() }
-    BackHandler(tab != 0) { tab = 0 }
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Hoje") })
-                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
-            }
-        },
-    ) { padding ->
-        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-            if (tab == 0) TodayScreen(session) else ProfileScreen(session)
-        }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    // null = ainda carregando; false = primeira vez, precisa escolher.
+    var chosen by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var loadError by remember { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableStateOf(0) }
+    LaunchedEffect(attempt) {
+        session.checkSession()
+        val result = session.today.preferences()
+        loadError = result.error
+        result.preferences?.let { chosen = it.contexts.isNotEmpty() }
     }
-}
-
-@Composable
-private fun TodayScreen(session: Session) {
-    Screen("Hoje") {
-        Text("Olá, ${session.user?.name.orEmpty()}!", style = MaterialTheme.typography.headlineSmall)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Sua atividade do dia", style = MaterialTheme.typography.titleMedium)
-                Text("Em breve: uma coisa nova para fazer todo dia, com pontos e sequência.")
+    BackHandler(editing && chosen == true) { editing = false }
+    BackHandler(!editing && tab != 0) { tab = 0 }
+    when {
+        chosen == null -> Screen("Hundred") {
+            if (loadError == null) CircularProgressIndicator() else {
+                ErrorText(loadError)
+                MainButton("Tentar de novo") { loadError = null; attempt++ }
+            }
+        }
+        chosen == false || editing -> PreferencesScreen(session, first = chosen == false, onDone = { chosen = true; editing = false }, onBack = { editing = false })
+        else -> Scaffold(
+            contentWindowInsets = WindowInsets(0),
+            bottomBar = {
+                NavigationBar {
+                    NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Hoje") })
+                    NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
+                }
+            },
+        ) { padding ->
+            Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+                if (tab == 0) TodayScreen(session) else ProfileScreen(session, onPreferences = { editing = true })
             }
         }
     }
@@ -78,7 +86,7 @@ private fun TodayScreen(session: Session) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfileScreen(session: Session) {
+private fun ProfileScreen(session: Session, onPreferences: () -> Unit) {
     var confirming by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     val action = rememberAction()
@@ -91,6 +99,7 @@ private fun ProfileScreen(session: Session) {
                 FilterChip(session.appearance == it, { session.chooseAppearance(it) }, { Text(it.title) })
             }
         }
+        MainButton("Minhas preferências", onClick = onPreferences)
         ErrorText(action.error)
         MainButton("Sair da conta", enabled = !action.busy) { session.logout() }
         TextButton({ confirming = true }) { Text("Excluir conta", color = MaterialTheme.colorScheme.error) }

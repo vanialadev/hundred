@@ -52,3 +52,43 @@ test('recusa token ausente, vencido, de outro projeto, de outra chave ou sem ass
 test('páginas públicas', async () => {
   for (const url of ['/health', '/privacidade']) assert.equal((await call('GET', url)).statusCode, 200, url);
 });
+
+test('preferências, atividade do dia, trocar e fazer', async () => {
+  const mine = await token({ uid: 'u2' });
+  const authed = (method, url, payload) => app.inject({ method, url, payload, headers: { authorization: `Bearer ${mine}` } });
+
+  assert.equal((await authed('GET', '/today')).statusCode, 409);
+  assert.equal((await authed('PUT', '/prefs', { contexts: [], themes: [] })).statusCode, 400);
+  assert.equal((await authed('PUT', '/prefs', { contexts: ['robo'], themes: [] })).statusCode, 400);
+  assert.equal((await authed('PUT', '/prefs', { contexts: ['mother', 'alone'], themes: ['livros'] })).statusCode, 200);
+
+  const first = (await authed('GET', '/today')).json();
+  assert.equal(first.done, false);
+  assert.ok(first.activity.contexts.some((c) => ['mother', 'alone'].includes(c)));
+  assert.ok(['livros', 'geral'].includes(first.activity.theme));
+  assert.equal((await authed('GET', '/today')).json().activity.id, first.activity.id);
+
+  const swapped = (await authed('POST', '/today/swap')).json();
+  assert.notEqual(swapped.activity.id, first.activity.id);
+  assert.equal(swapped.swapsLeft, 0);
+  assert.equal((await authed('POST', '/today/swap')).statusCode, 402);
+
+  const done = (await authed('POST', '/today/done')).json();
+  assert.equal(done.done, true);
+  assert.equal(done.streak, 1);
+  assert.equal(done.points, swapped.activity.points);
+  assert.equal((await authed('POST', '/today/swap')).statusCode, 409);
+
+  assert.equal((await authed('DELETE', '/me')).statusCode, 204);
+  assert.equal((await db.query(`SELECT 1 FROM daily_picks WHERE uid = 'u2'`)).rows.length, 0);
+});
+
+test('sequência e sorteio', async () => {
+  const { streak, choose, eligible } = await import('../src/today.js');
+  assert.equal(streak(['2026-03-10', '2026-03-09', '2026-03-08', '2026-03-05'], '2026-03-10'), 3);
+  assert.equal(streak(['2026-03-09', '2026-03-08'], '2026-03-10'), 2);
+  assert.equal(streak(['2026-03-07'], '2026-03-10'), 0);
+  const pool = eligible({ contexts: ['father'], themes: ['danca'] });
+  assert.ok(pool.length > 0);
+  assert.equal(choose(pool, new Set(), 'a').id, choose(pool, new Set(), 'a').id);
+});

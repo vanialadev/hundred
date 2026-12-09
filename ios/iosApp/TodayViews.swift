@@ -1,0 +1,101 @@
+import SwiftUI
+import Shared
+
+struct TodayView: View {
+    @EnvironmentObject var session: Session
+    @State private var today: Today?
+    @State private var error: String?
+
+    var body: some View {
+        Screen(title: "Hoje") {
+            if let today {
+                Section {
+                    HStack(spacing: 24) {
+                        Text("🔥 \(today.streak) \(today.streak == 1 ? "dia" : "dias")")
+                        Text("⭐ \(today.points) pontos")
+                    }
+                }
+                Section(today.done ? "Feito hoje ✓" : "Sua atividade do dia") {
+                    Text(today.activity.title).font(.title3.bold())
+                    Text("Cerca de \(today.activity.minutes) min · +\(today.activity.points) pontos")
+                        .foregroundStyle(.secondary)
+                }
+                ErrorText(message: error)
+                if today.done {
+                    Text("Muito bem! Amanhã tem outra.")
+                } else {
+                    MainButton(title: "Fiz!") { await run { try await session.today.markDone() } }
+                    if today.swapsLeft > 0 {
+                        MainButton(title: "Trocar atividade (\(today.swapsLeft))") { await run { try await session.today.swap() } }
+                    }
+                }
+            } else if let error {
+                ErrorText(message: error)
+                MainButton(title: "Tentar de novo") { await run { try await session.today.today() } }
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .task { await run { try await session.today.today() } }
+    }
+
+    @MainActor
+    private func run(_ call: () async throws -> TodayResult) async {
+        guard let result = try? await call() else {
+            error = "Algo deu errado. Tente de novo."
+            return
+        }
+        error = result.error
+        if let value = result.today { today = value }
+    }
+}
+
+struct PreferencesView: View {
+    @EnvironmentObject var session: Session
+    let first: Bool
+    let onDone: () -> Void
+    @State private var contexts = Set<Shared.Context>()
+    @State private var themes = Set<Theme>()
+    @State private var error: String?
+    @State private var loaded = false
+
+    var body: some View {
+        Screen(title: first ? "Vamos começar" : "Preferências") {
+            Section("Com quem você costuma fazer as atividades?") {
+                ForEach(Shared.Context.entries, id: \.self) { item in
+                    Toggle(item.title, isOn: binding(item, in: $contexts))
+                }
+            }
+            Section("Do que você gosta? (opcional)") {
+                ForEach(Theme.entries, id: \.self) { item in
+                    Toggle(item.title, isOn: binding(item, in: $themes))
+                }
+            }
+            ErrorText(message: error)
+            MainButton(title: "Salvar") {
+                guard let result = try? await session.today.savePreferences(contexts: contexts, themes: themes) else {
+                    error = "Algo deu errado. Tente de novo."
+                    return
+                }
+                error = result.error
+                if result.error == nil { onDone() }
+            }
+        }
+        .task {
+            // Quem já escolheu vê as próprias escolhas.
+            guard !loaded, let saved = try? await session.today.preferences().preferences else { return }
+            loaded = true
+            contexts = Set(saved.contexts)
+            themes = Set(saved.themes)
+        }
+    }
+
+    private func binding<T: Hashable>(_ item: T, in set: Binding<Set<T>>) -> Binding<Bool> {
+        Binding(
+            get: { set.wrappedValue.contains(item) },
+            set: { on in
+                if on { set.wrappedValue.insert(item) } else { set.wrappedValue.remove(item) }
+            }
+        )
+    }
+}
