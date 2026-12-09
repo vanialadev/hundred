@@ -1,0 +1,117 @@
+package app.vaniala.hundred.android
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
+@Composable
+fun App(session: Session) {
+    HundredTheme(session.appearance) {
+        Surface {
+            if (session.user == null) AuthFlow(session) else Home(session)
+        }
+    }
+}
+
+@Composable
+private fun Home(session: Session) {
+    var tab by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(Unit) { session.checkSession() }
+    BackHandler(tab != 0) { tab = 0 }
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Hoje") })
+                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
+            }
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+            if (tab == 0) TodayScreen(session) else ProfileScreen(session)
+        }
+    }
+}
+
+@Composable
+private fun TodayScreen(session: Session) {
+    Screen("Hoje") {
+        Text("Olá, ${session.user?.name.orEmpty()}!", style = MaterialTheme.typography.headlineSmall)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Sua atividade do dia", style = MaterialTheme.typography.titleMedium)
+                Text("Em breve: uma coisa nova para fazer todo dia, com pontos e sequência.")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProfileScreen(session: Session) {
+    var confirming by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    val action = rememberAction()
+    Screen("Perfil") {
+        Text(session.user?.name.orEmpty(), style = MaterialTheme.typography.headlineSmall)
+        Text(session.user?.email.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Tema", style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Appearance.entries.forEach {
+                FilterChip(session.appearance == it, { session.chooseAppearance(it) }, { Text(it.title) })
+            }
+        }
+        ErrorText(action.error)
+        MainButton("Sair da conta", enabled = !action.busy) { session.logout() }
+        TextButton({ confirming = true }) { Text("Excluir conta", color = MaterialTheme.colorScheme.error) }
+    }
+    if (confirming) AlertDialog(
+        onDismissRequest = { confirming = false },
+        title = { Text("Excluir conta?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Apaga seus dados. Não dá para desfazer. Digite sua senha para confirmar.")
+                Field("Senha", password, { password = it }, password = true)
+            }
+        },
+        confirmButton = {
+            TextButton({
+                confirming = false
+                val typed = password
+                password = ""
+                action.run(onSuccess = { session.user = null }) { session.auth.deleteAccount(typed) }
+            }) { Text("Excluir", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton({ confirming = false }) { Text("Cancelar") } },
+    )
+}

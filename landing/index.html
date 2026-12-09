@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Hundred · uma coisa nova por dia</title>
+<meta name="description" content="Todo dia uma coisa simples para fazer: dançar, ler, ligar para um amigo. Some pontos e mantenha a sequência.">
+<style>
+  :root { --bg: #fffbf7; --card: #faf0e8; --text: #231a15; --soft: #6b5a50; --accent: #c2410c; --on: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17120f; --card: #241d19; --text: #f3e9e3; --soft: #bcaaa0; --accent: #ff9a66; --on: #451500; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  main, header, footer { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
+  header { font-weight: 800; font-size: 1.25rem; }
+  header span { color: var(--accent); }
+  .hero { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); align-items: center; padding: 2rem 0 3rem; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.1; }
+  h2 { margin: 2rem 0 1rem; }
+  .hero p { color: var(--soft); font-size: 1.15rem; margin: 1rem 0 1.5rem; }
+  .badge { display: inline-block; background: var(--accent); color: var(--on); border-radius: 2rem; padding: .7rem 1.4rem; font-weight: 700; }
+  .today { background: var(--card); border-radius: 1.5rem; padding: 1.75rem; }
+  .today small { color: var(--soft); }
+  .today strong { display: block; font-size: 1.5rem; margin: .5rem 0 1.25rem; }
+  .today .done { display: block; text-align: center; }
+  ul { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  li { background: var(--card); border-radius: 1rem; padding: 1.25rem; }
+  li b { display: block; }
+  li span, footer { color: var(--soft); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>Hundred<span>.</span></header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>Uma coisa nova para fazer, todo dia.</h1>
+      <p>Uma aula de dança, algumas páginas de um livro, uma ligação para um amigo. Pequenas coisas que tiram você do automático.</p>
+      <span class="badge">Em breve para Android e iPhone</span>
+    </div>
+    <div class="today" aria-label="Exemplo de atividade do dia">
+      <small>Hoje · dia 12 da sequência</small>
+      <strong>Ligue para alguém com quem você não fala há um tempo.</strong>
+      <span class="badge done">Fiz! +20 pontos</span>
+    </div>
+  </section>
+  <h2>Como vai funcionar</h2>
+  <ul>
+    <li><b>Receba</b><span>Uma notificação com a atividade do dia.</span></li>
+    <li><b>Faça</b><span>Marque como feita e ganhe pontos.</span></li>
+    <li><b>Continue</b><span>Volte todo dia para manter a sequência e subir de nível.</span></li>
+    <li><b>Compartilhe</b><span>Mostre o que você fez e veja o que os outros estão fazendo.</span></li>
+  </ul>
+</main>
+<footer>© 2026 Hundred · <a href="privacidade.html">Privacidade</a></footer>
+</body>
+</html>

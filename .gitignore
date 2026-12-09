@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+node_modules/
+.env
+.data/
+.DS_Store
+xcuserdata/
+.tools/

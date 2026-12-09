@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hundred-backend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "backend",
+        "run",
+        "dev"
+      ],
+      "port": 3101
+    },
+    {
+      "name": "firebase-emulator",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "npm_config_cache=/Users/realmeida/money/hundred/.tools/npm-cache",
+        "npx",
+        "-y",
+        "firebase-tools@14",
+        "emulators:start",
+        "--only",
+        "auth",
+        "--project",
+        "demo-hundred"
+      ],
+      "port": 9099
+    }
+  ]
+}

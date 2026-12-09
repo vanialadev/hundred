@@ -1,0 +1,61 @@
+package app.vaniala.hundred.android
+
+import android.app.Application
+import android.content.Context
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import app.vaniala.hundred.Api
+import app.vaniala.hundred.AuthRepository
+import app.vaniala.hundred.FirebaseConfig
+import kotlinx.coroutines.launch
+
+/** Vive no ViewModel para a sessão não se perder ao girar a tela. */
+class Session(application: Application) : AndroidViewModel(application) {
+    private val api = Api(
+        BuildConfig.API_URL,
+        FirebaseConfig(BuildConfig.FIREBASE_API_KEY, BuildConfig.FIREBASE_EMULATOR),
+        SecureStore(application),
+    )
+    val auth = AuthRepository(api)
+    var user by mutableStateOf(auth.currentUser())
+
+    private val prefs = application.getSharedPreferences("aparencia", Context.MODE_PRIVATE)
+    var appearance by mutableStateOf(Appearance.entries.firstOrNull { it.name == prefs.getString("mode", null) } ?: Appearance.SYSTEM)
+        private set
+
+    fun chooseAppearance(value: Appearance) {
+        appearance = value
+        prefs.edit().putString("mode", value.name).apply()
+    }
+
+    init {
+        api.onSessionExpired = { user = null }
+    }
+
+    /** Roda ao abrir o app logado e logo depois de entrar. */
+    fun checkSession() {
+        viewModelScope.launch { auth.checkSession() }
+    }
+
+    fun logout() {
+        auth.logout()
+        user = null
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        val session = ViewModelProvider(this)[Session::class.java]
+        setContent { App(session) }
+    }
+}
