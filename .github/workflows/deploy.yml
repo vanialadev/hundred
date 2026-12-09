@@ -1,0 +1,19 @@
+name: deploy
+# O Render não está disparando sozinho a cada merge; este workflow chama o Deploy Hook dele.
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'render.yaml']
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pedir deploy ao Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "Falta o segredo RENDER_DEPLOY_HOOK"; exit 1; }
+          curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
+          echo "Deploy pedido."
