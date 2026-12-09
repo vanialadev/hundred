@@ -26,9 +26,7 @@ struct TodayView: View {
                 ErrorText(message: error)
                 if today.done {
                     Text("Muito bem! Amanhã tem outra.")
-                    ShareLink(item: "Fiz hoje: \(today.activity.title) 🔥 \(today.streak) dias seguidos no Hundred! https://vanialadev.github.io/hundred/") {
-                        Text("Compartilhar").frame(maxWidth: .infinity)
-                    }
+                    ShareCardButtons(card: CardInfo(headline: "Fiz hoje!", title: today.activity.title, points: Int(today.points), streak: Int(today.streak), level: today.level.name))
                 } else {
                     MainButton(title: "Fiz!") {
                         let before = today.level.index
