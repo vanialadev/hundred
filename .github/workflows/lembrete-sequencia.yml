@@ -1,0 +1,19 @@
+name: lembrete de sequência
+# Todo dia às 21h (Brasília) o servidor avisa quem tem sequência de 2+ dias e ainda não fez a atividade.
+# Precisa do segredo ADMIN_TOKEN no repositório (o mesmo valor do Render). Chamar o servidor também o acorda.
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  lembrar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pedir os avisos ao servidor
+        env:
+          TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "Falta o segredo ADMIN_TOKEN"; exit 1; }
+          curl --fail --silent --show-error --max-time 150 --retry 2 -X POST \
+            -H "Authorization: Bearer $TOKEN" https://vaniala-hundred.onrender.com/internal/streak-reminders

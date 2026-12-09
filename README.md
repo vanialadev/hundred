@@ -52,3 +52,14 @@ No iOS, troque `API_URL`, `FIREBASE_API_KEY` e `FIREBASE_EMULATOR` nos Build Set
 
 Pessoas sugerem atividades no app. Você aprova ou recusa em `https://vaniala-hundred.onrender.com/admin`, entrando com o `ADMIN_TOKEN`
 (o Render gera o valor; veja em Environment do serviço). Sem `ADMIN_TOKEN` a página fica desligada. Atividade aprovada entra no sorteio na hora.
+
+
+## Notificações (FCM)
+
+O Android recebe avisos de desafio (convite, aceite, amigo fez) e de sequência em risco. O servidor envia pela API v1 do Firebase Cloud Messaging.
+
+1. Firebase > Configurações do projeto > Contas de serviço > **Gerar nova chave privada**.
+2. No Render (serviço `vaniala-hundred` > Environment), crie `FIREBASE_SERVICE_ACCOUNT` e cole o JSON inteiro do arquivo.
+3. Para o lembrete de sequência às 21h: no GitHub (Settings > Secrets > Actions) crie `ADMIN_TOKEN` com o mesmo valor do Render.
+
+iPhone: precisa do SDK do Firebase, de uma chave APNs (conta Apple paga) e de ligar as notificações push no projeto do Xcode. Ainda não feito.
