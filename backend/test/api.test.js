@@ -31,7 +31,7 @@ const call = (method, url, bearer) =>
 
 test('o primeiro acesso cria o perfil e excluir apaga', async () => {
   const mine = await token();
-  assert.deepEqual((await call('GET', '/me', mine)).json(), { name: 'Ana', email: 'u1@exemplo.com' });
+  assert.deepEqual((await call('GET', '/me', mine)).json(), { name: 'Ana', email: 'u1@exemplo.com', plan: { type: 'trial', daysLeft: 7 } });
   assert.equal((await call('DELETE', '/me', mine)).statusCode, 204);
   assert.equal((await db.query('SELECT * FROM users')).rows.length, 0);
 });
@@ -53,11 +53,13 @@ test('páginas públicas', async () => {
   for (const url of ['/health', '/privacidade']) assert.equal((await call('GET', url)).statusCode, 200, url);
 });
 
-test('preferências, atividade do dia, trocar e fazer', async () => {
+test('preferências, atividade do dia, trocar e fazer (plano grátis)', async () => {
   const mine = await token({ uid: 'u2' });
   const authed = (method, url, payload) => app.inject({ method, url, payload, headers: { authorization: `Bearer ${mine}` } });
 
   assert.equal((await authed('GET', '/today')).statusCode, 409);
+  // Conta antiga: o teste de 7 dias já acabou.
+  await db.query(`UPDATE users SET created_at = now() - interval '30 days' WHERE uid = 'u2'`);
   assert.equal((await authed('PUT', '/prefs', { contexts: [], themes: [] })).statusCode, 400);
   assert.equal((await authed('PUT', '/prefs', { contexts: ['robo'], themes: [] })).statusCode, 400);
   assert.equal((await authed('PUT', '/prefs', { contexts: ['mother', 'alone'], themes: ['livros'] })).statusCode, 200);
@@ -91,4 +93,41 @@ test('sequência e sorteio', async () => {
   const pool = eligible({ contexts: ['father'], themes: ['danca'] });
   assert.ok(pool.length > 0);
   assert.equal(choose(pool, new Set(), 'a').id, choose(pool, new Set(), 'a').id);
+});
+
+test('teste de 7 dias dá troca ilimitada e anúncios só no plano grátis', async () => {
+  const { planOf } = await import('../src/plan.js');
+  const now = new Date('2026-03-10T12:00:00Z');
+  assert.deepEqual(planOf({ created_at: '2026-03-08T12:00:00Z' }, now), { type: 'trial', daysLeft: 5 });
+  assert.equal(planOf({ created_at: '2026-01-01T00:00:00Z' }, now).type, 'free');
+  assert.equal(planOf({ created_at: '2026-01-01T00:00:00Z', premium_until: '2026-04-01T00:00:00Z' }, now).type, 'premium');
+  assert.equal(planOf({ created_at: '2026-01-01T00:00:00Z', premium_until: '2026-02-01T00:00:00Z' }, now).type, 'free');
+
+  const mine = await token({ uid: 'u3' });
+  const authed = (method, url, payload) => app.inject({ method, url, payload, headers: { authorization: `Bearer ${mine}` } });
+  await authed('PUT', '/prefs', { contexts: ['alone'], themes: [] });
+  const today = (await authed('GET', '/today')).json();
+  assert.equal(today.plan.type, 'trial');
+  assert.equal((await authed('POST', '/today/swap')).statusCode, 200);
+  assert.equal((await authed('POST', '/today/swap')).statusCode, 200);
+  assert.equal((await authed('GET', '/me')).json().plan.type, 'trial');
+});
+
+test('compra no RevenueCat liga o Premium; expirar desliga; exige segredo', async () => {
+  const secured = await buildApp({ db, verifyToken: firebaseVerifier({ projectId, keys: keys.publicKey }), webhookSecret: 'segredo-de-teste' });
+  const mine = await token({ uid: 'u4' });
+  await secured.inject({ method: 'GET', url: '/me', headers: { authorization: `Bearer ${mine}` } });
+  await db.query(`UPDATE users SET created_at = now() - interval '30 days' WHERE uid = 'u4'`);
+  const hook = (event, secret = 'segredo-de-teste') =>
+    secured.inject({ method: 'POST', url: '/webhooks/revenuecat', payload: { event }, headers: { authorization: `Bearer ${secret}` } });
+  const plan = async () => (await secured.inject({ method: 'GET', url: '/me', headers: { authorization: `Bearer ${mine}` } })).json().plan.type;
+
+  assert.equal(await plan(), 'free');
+  assert.equal((await hook({ type: 'INITIAL_PURCHASE', app_user_id: 'u4', expiration_at_ms: Date.now() + 5 * 86_400_000 }, 'errado')).statusCode, 401);
+  assert.equal(await plan(), 'free');
+  assert.equal((await hook({ type: 'INITIAL_PURCHASE', app_user_id: 'u4', expiration_at_ms: Date.now() + 5 * 86_400_000 })).statusCode, 204);
+  assert.equal(await plan(), 'premium');
+  await hook({ type: 'EXPIRATION', app_user_id: 'u4' });
+  assert.equal(await plan(), 'free');
+  await secured.close();
 });

@@ -134,6 +134,23 @@ const BANK = [
   ['geral', 60, 's', 'Faça algo novo que você nunca fez'],
   ['geral', 30, 'sa', 'Vá a um lugar que você sempre passa na frente e nunca entrou'],
   ['geral', 30, 'agm', 'Escreva o nome de alguém que fez diferença na sua vida e agradeça'],
+  // mais para pai e trabalho
+  ['esporte', 60, 'd', 'Jogue uma partida de futebol, sinuca ou truco com seu pai'],
+  ['culinaria', 90, 'd', 'Faça um churrasco ou uma receita com seu pai'],
+  ['aprender', 30, 'd', 'Peça ao seu pai para contar uma história da juventude dele'],
+  ['viagem', 120, 'd', 'Leve seu pai para passear em um lugar que ele gosta'],
+  ['cinema', 120, 'd', 'Assista a um filme ou jogo com seu pai'],
+  ['musica', 30, 'd', 'Mostre uma música nova para seu pai e peça uma dele'],
+  ['casa', 60, 'd', 'Ajude seu pai em um conserto ou projeto da casa'],
+  ['geral', 15, 'd', 'Mande uma foto antiga para seu pai e relembrem juntos'],
+  ['bemestar', 30, 't', 'Faça uma caminhada curta no intervalo do trabalho'],
+  ['aprender', 30, 't', 'Aprenda um atalho ou ferramenta que facilite seu trabalho'],
+  ['aprender', 30, 't', 'Peça feedback a alguém de confiança no trabalho'],
+  ['culinaria', 30, 't', 'Leve um lanche para dividir com a equipe'],
+  ['jogos', 20, 't', 'Proponha um joguinho ou desafio rápido para a equipe'],
+  ['bemestar', 15, 't', 'Alongue-se na cadeira e beba água'],
+  ['livros', 30, 't', 'Leia um artigo ou capítulo sobre sua área e compartilhe com um colega'],
+  ['geral', 20, 't', 'Agradeça por escrito alguém do trabalho que ajudou você'],
 ];
 
 let nextId = 1;
