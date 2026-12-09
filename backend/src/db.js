@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 -- O que a pessoa escolheu: com quem faz as atividades e de que assuntos gosta.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_until timestamptz;
 CREATE TABLE IF NOT EXISTS user_prefs (
   uid      text PRIMARY KEY REFERENCES users(uid) ON DELETE CASCADE,
   contexts text[] NOT NULL,

@@ -10,6 +10,7 @@ struct TodayView: View {
         Screen(title: "Hoje") {
             if let today {
                 Section {
+                    Text(today.plan.label).font(.subheadline.bold()).foregroundStyle(Color.accentColor)
                     HStack(spacing: 24) {
                         Text("🔥 \(today.streak) \(today.streak == 1 ? "dia" : "dias")")
                         Text("⭐ \(today.points) pontos")
@@ -26,7 +27,7 @@ struct TodayView: View {
                 } else {
                     MainButton(title: "Fiz!") { await run { try await session.today.markDone() } }
                     if today.swapsLeft > 0 {
-                        MainButton(title: "Trocar atividade (\(today.swapsLeft))") { await run { try await session.today.swap() } }
+                        MainButton(title: today.plan.showsAds ? "Trocar atividade (\(today.swapsLeft))" : "Trocar atividade") { await run { try await session.today.swap() } }
                     }
                 }
             } else if let error {

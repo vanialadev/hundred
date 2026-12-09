@@ -42,6 +42,7 @@ fun TodayScreen(session: Session) {
             }
             return@Screen
         }
+        Text(current.plan.label, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Text("🔥 ${current.streak} ${if (current.streak == 1) "dia" else "dias"}")
             Text("⭐ ${current.points} pontos")
@@ -64,8 +65,9 @@ fun TodayScreen(session: Session) {
                 onClick = { action.run { session.today.swap().also { r -> r.today?.let { today = it } }.error } },
                 enabled = !action.busy,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Trocar atividade (${current.swapsLeft})") }
+            ) { Text(if (current.plan.showsAds) "Trocar atividade (${current.swapsLeft})" else "Trocar atividade") }
         }
+        if (current.plan.showsAds) AdBanner()
     }
 }
 

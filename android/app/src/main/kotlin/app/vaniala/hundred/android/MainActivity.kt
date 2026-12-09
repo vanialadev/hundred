@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        com.google.android.gms.ads.MobileAds.initialize(this)
         val session = ViewModelProvider(this)[Session::class.java]
         setContent { App(session) }
     }

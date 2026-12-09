@@ -40,6 +40,18 @@ data class Preferences(val contexts: List<Context> = emptyList(), val themes: Li
 @Serializable
 data class Activity(val id: Int, val title: String, val minutes: Int, val points: Int, val theme: String)
 
+/** "premium", "trial" (7 dias grátis) ou "free" (com anúncios). */
+@Serializable
+data class Plan(val type: String = "free", val daysLeft: Int = 0) {
+    val showsAds: Boolean get() = type == "free"
+    val label: String
+        get() = when (type) {
+            "premium" -> "Premium"
+            "trial" -> "Teste grátis: ${if (daysLeft == 1) "falta 1 dia" else "faltam $daysLeft dias"}"
+            else -> "Plano grátis"
+        }
+}
+
 @Serializable
 data class Today(
     val activity: Activity,
@@ -47,4 +59,5 @@ data class Today(
     val swapsLeft: Int,
     val points: Int,
     val streak: Int,
+    val plan: Plan = Plan(),
 )
