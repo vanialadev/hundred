@@ -34,7 +34,8 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
     var challengeBonus by remember { mutableStateOf(0) }
     var medal by remember { mutableStateOf<app.vaniala.hundred.Medal?>(null) }
     val action = rememberAction()
-    LaunchedEffect(attempt) { action.run { session.today.today().also { today = it.today }.error } }
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    LaunchedEffect(attempt) { action.run { session.today.today().also { today = it.today; it.today?.let { t -> WidgetState.save(appContext, t) } }.error } }
     Screen("Hoje") {
         Text("Olá, ${session.user?.name.orEmpty()}!", style = MaterialTheme.typography.headlineSmall)
         val current = today
@@ -76,6 +77,7 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
                             if (new.medal != null) medal = new.medal
                             if (new.challengeBonus > 0) challengeBonus = new.challengeBonus
                             today = new
+                            WidgetState.save(appContext, new)
                         }
                     }.error
                 }
