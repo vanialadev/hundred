@@ -44,7 +44,7 @@ export async function buildApp({ db, verifyToken, webhookSecret = '', adminToken
     await secured.register(suggestionRoutes, { db });
     await secured.register(trailRoutes, { db });
     await secured.register(challengeRoutes, { db, push });
-    await secured.register(deviceRoutes, { db });
+    await secured.register(deviceRoutes, { db, push });
   });
   return app;
 }

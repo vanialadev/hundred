@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS devices (
   platform   text NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE devices ADD COLUMN IF NOT EXISTS apns text;
 CREATE INDEX IF NOT EXISTS devices_uid ON devices (uid);
 CREATE TABLE IF NOT EXISTS reports (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -116,6 +117,7 @@ CREATE TABLE IF NOT EXISTS daily_picks (
   PRIMARY KEY (uid, day)
 );
 ALTER TABLE daily_picks ADD COLUMN IF NOT EXISTS trail_run integer;
+ALTER TABLE daily_picks ADD COLUMN IF NOT EXISTS bonus_swaps integer NOT NULL DEFAULT 0;
 `;
 
 export async function openDb({ url, dataDir } = {}) {

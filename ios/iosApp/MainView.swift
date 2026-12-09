@@ -69,6 +69,7 @@ struct ProfileView: View {
                 NavigationLink("Sugerir atividade") { SuggestView() }
             }
             ReminderSection()
+            PushSection()
             PublicProfileSection()
             Section("Tema") {
                 Picker("Tema", selection: $session.appearance) {

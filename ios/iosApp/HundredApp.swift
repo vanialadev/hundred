@@ -64,6 +64,8 @@ final class Session: ObservableObject {
     }
 
     func logout() {
+        // Tira o aparelho da lista antes de perder a sessão.
+        if let token = Push.token { Task { _ = try? await social.unregisterDevice(token: token) } }
         auth.logout()
         user = nil
     }
@@ -71,6 +73,7 @@ final class Session: ObservableObject {
 
 @main
 struct HundredApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var session = Session()
 
     var body: some Scene {
@@ -84,7 +87,11 @@ struct HundredApp: App {
             }
             .environmentObject(session)
             .tint(tint)
-            .onAppear { session.appearance.apply() }
+            .onAppear {
+                session.appearance.apply()
+                delegate.session = session
+                Task { await Push.sync(session: session) }
+            }
         }
     }
 }
