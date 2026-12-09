@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS bonuses (
 CREATE TABLE IF NOT EXISTS replays (
   uid         text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
   day         date NOT NULL,
-  activity_id text NOT NULL,
+  activity_id integer NOT NULL,
   done_at     timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (uid, day)
 );

@@ -29,6 +29,8 @@ struct MainView: View {
                         .tabItem { Label("Hoje", systemImage: "checkmark.circle.fill") }
                     NavigationStack { MuralView() }
                         .tabItem { Label("Mural", systemImage: "star.fill") }
+                    NavigationStack { CalendarView() }
+                        .tabItem { Label("Calendário", systemImage: "calendar") }
                     NavigationStack { ProfileView() }
                         .tabItem { Label("Perfil", systemImage: "person.fill") }
                 }

@@ -32,6 +32,9 @@ internal data class Session(val name: String, val email: String, val idToken: St
 private data class ErrorBody(val error: String)
 
 @Serializable
+private data class DayBody(val day: String)
+
+@Serializable
 private data class ReactionBody(val handle: String, val day: String, val kind: String)
 
 @Serializable
@@ -118,6 +121,9 @@ class Api(
     suspend fun block(handle: String) { send(HttpMethod.Post, "/block/$handle") }
     suspend fun unblock(handle: String) { send(HttpMethod.Delete, "/block/$handle") }
     suspend fun report(handle: String, reason: String) { send(HttpMethod.Post, "/report", ReportBody(handle, reason)) }
+
+    suspend fun calendar(month: String): List<CalendarDay> = send(HttpMethod.Get, "/calendar?month=$month").body()
+    suspend fun replay(day: String): ReplayResult = send(HttpMethod.Post, "/replay", DayBody(day)).body()
 
     private suspend fun <T> firebase(block: suspend () -> T): T = try {
         block()
