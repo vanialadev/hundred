@@ -76,4 +76,5 @@ data class Today(
     val trail: TrailStatus? = null,
     val medal: Medal? = null,
     val challengeBonus: Int = 0,
+    val canWatchAd: Boolean = false,
 )

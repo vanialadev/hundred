@@ -115,6 +115,7 @@ class Api(
     suspend fun today(): Today = send(HttpMethod.Get, "/today").body()
     suspend fun markDone(): Today = send(HttpMethod.Post, "/today/done").body()
     suspend fun swapToday(): Today = send(HttpMethod.Post, "/today/swap").body()
+    suspend fun swapBonus(): Today = send(HttpMethod.Post, "/today/swap-bonus").body()
 
     suspend fun publicProfile(): PublicProfile = send(HttpMethod.Get, "/profile").body()
     suspend fun savePublicProfile(value: PublicProfile): PublicProfile = send(HttpMethod.Put, "/profile", value).body()

@@ -75,6 +75,17 @@ test('preferências, atividade do dia, trocar e fazer (plano grátis)', async ()
   assert.equal(swapped.swapsLeft, 0);
   assert.equal((await authed('POST', '/today/swap')).statusCode, 402);
 
+  // Anúncio recompensado: cada um dá +1 troca, até 3 por dia.
+  assert.equal(swapped.canWatchAd, true);
+  const rewarded = (await authed('POST', '/today/swap-bonus')).json();
+  assert.equal(rewarded.swapsLeft, 1);
+  assert.equal((await authed('POST', '/today/swap')).statusCode, 200);
+  assert.equal((await authed('POST', '/today/swap-bonus')).statusCode, 200);
+  assert.equal((await authed('POST', '/today/swap-bonus')).statusCode, 200);
+  const capped = await authed('POST', '/today/swap-bonus');
+  assert.equal(capped.statusCode, 409);
+  assert.equal((await authed('GET', '/today')).json().canWatchAd, false);
+
   const done = (await authed('POST', '/today/done')).json();
   assert.equal(done.done, true);
   assert.equal(done.streak, 1);

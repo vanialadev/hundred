@@ -117,6 +117,7 @@ CREATE TABLE IF NOT EXISTS daily_picks (
   PRIMARY KEY (uid, day)
 );
 ALTER TABLE daily_picks ADD COLUMN IF NOT EXISTS trail_run integer;
+ALTER TABLE daily_picks ADD COLUMN IF NOT EXISTS bonus_swaps integer NOT NULL DEFAULT 0;
 `;
 
 export async function openDb({ url, dataDir } = {}) {
