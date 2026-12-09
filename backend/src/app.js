@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import Fastify from 'fastify';
 import { billingRoutes } from './billing.js';
+import { calendarRoutes } from './calendar.js';
 import { socialRoutes } from './social.js';
 import { todayRoutes } from './today.js';
 import { userRoutes } from './users.js';
@@ -31,6 +32,7 @@ export async function buildApp({ db, verifyToken, webhookSecret = '', logger = f
     await secured.register(userRoutes, { db });
     await secured.register(todayRoutes, { db });
     await secured.register(socialRoutes, { db });
+    await secured.register(calendarRoutes, { db });
   });
   return app;
 }

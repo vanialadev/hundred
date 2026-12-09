@@ -43,3 +43,16 @@ enum class Reaction(val id: String, val emoji: String) {
     FIRE("fire", "🔥"),
     HEART("heart", "❤️"),
 }
+
+@Serializable
+data class CalendarDay(
+    val day: String,
+    val title: String,
+    val done: Boolean,
+    val replayed: Boolean,
+    val canReplay: Boolean,
+    val replayPoints: Int,
+)
+
+@Serializable
+data class ReplayResult(val gained: Int, val points: Int, val level: Level)

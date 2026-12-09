@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -78,7 +79,8 @@ private fun Home(session: Session) {
                 NavigationBar {
                     NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Hoje") })
                     NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Star, null) }, label = { Text("Mural") })
-                    NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
+                    NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.DateRange, null) }, label = { Text("Calendário") })
+                    NavigationBarItem(tab == 3, { tab = 3 }, { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
                 }
             },
         ) { padding ->
@@ -86,6 +88,7 @@ private fun Home(session: Session) {
                 when (tab) {
                     0 -> TodayScreen(session)
                     1 -> MuralScreen(session) { person = it }
+                    2 -> CalendarScreen(session)
                     else -> ProfileScreen(session, onPreferences = { editing = true })
                 }
             }
