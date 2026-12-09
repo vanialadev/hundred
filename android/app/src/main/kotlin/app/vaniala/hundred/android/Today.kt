@@ -27,10 +27,11 @@ import app.vaniala.hundred.Theme
 import app.vaniala.hundred.Today
 
 @Composable
-fun TodayScreen(session: Session) {
+fun TodayScreen(session: Session, onTrails: () -> Unit) {
     var today by remember { mutableStateOf<Today?>(null) }
     var attempt by remember { mutableStateOf(0) }
     var leveledUp by remember { mutableStateOf<Today?>(null) }
+    var medal by remember { mutableStateOf<app.vaniala.hundred.Medal?>(null) }
     val action = rememberAction()
     LaunchedEffect(attempt) { action.run { session.today.today().also { today = it.today }.error } }
     Screen("Hoje") {
@@ -49,6 +50,7 @@ fun TodayScreen(session: Session) {
             Text("⭐ ${current.points} pontos")
         }
         LevelBar(current.level, current.points)
+        current.trail?.let { Text("${it.emoji} ${it.name} · ${it.progress} de ${it.total} dias", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (current.done) "Feito hoje ✓" else "Sua atividade do dia", style = MaterialTheme.typography.labelLarge)
@@ -69,6 +71,7 @@ fun TodayScreen(session: Session) {
                     session.today.markDone().also { r ->
                         r.today?.let { new ->
                             if (new.level.index > current.level.index) leveledUp = new
+                            if (new.medal != null) medal = new.medal
                             today = new
                         }
                     }.error
@@ -80,7 +83,16 @@ fun TodayScreen(session: Session) {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (current.plan.showsAds) "Trocar atividade (${current.swapsLeft})" else "Trocar atividade") }
         }
+        OutlinedButton(onTrails, modifier = Modifier.fillMaxWidth()) { Text("Trilhas de 7 dias") }
         if (current.plan.showsAds) AdBanner()
+    }
+    medal?.let { earned ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { medal = null },
+            title = { Text("${earned.emoji} Trilha concluída!") },
+            text = { Text("Você terminou a ${earned.name} e ganhou uma medalha e +${earned.bonus} pontos.") },
+            confirmButton = { androidx.compose.material3.TextButton({ medal = null }) { Text("Oba!") } },
+        )
     }
     leveledUp?.let { new ->
         androidx.compose.material3.AlertDialog(

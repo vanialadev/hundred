@@ -20,6 +20,7 @@ data class Person(
     val following: Boolean,
     val mine: Boolean,
     val collaborator: Boolean = false,
+    val medals: List<Medal> = emptyList(),
     val recent: List<Recent> = emptyList(),
 )
 
@@ -70,3 +71,16 @@ data class MySuggestion(val title: String, val status: String) {
             else -> "Em análise"
         }
 }
+
+@Serializable
+data class TrailInfo(
+    val id: String,
+    val emoji: String,
+    val name: String,
+    val about: String,
+    val days: Int,
+    val bonus: Int,
+    val active: Boolean,
+    val progress: Int,
+    val completed: Boolean,
+)

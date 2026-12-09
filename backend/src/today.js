@@ -1,6 +1,7 @@
-import { createHash } from 'node:crypto';
 import { ACTIVITIES, BY_ID, CONTEXTS, THEMES } from './activities.js';
 import { levelOf } from './levels.js';
+import { pickFor } from './picker.js';
+import { finishTrail, trailOf } from './trailState.js';
 import { planOf, unlimited } from './plan.js';
 import { pointsFor, streak as streakOf } from './scoring.js';
 
@@ -15,22 +16,7 @@ export const dayOf = (date = new Date(), timeZone = TIMEZONE) =>
 const unique = (list) => [...new Set(list)];
 const list = (allowed) => ({ type: 'array', maxItems: allowed.length, items: { type: 'string', enum: allowed } });
 
-/** Atividades que servem para a pessoa: com quem ela escolheu e os assuntos dela (mais as gerais). */
-export function eligible(prefs, activities = ACTIVITIES) {
-  const withWho = activities.filter((a) => a.contexts.some((c) => prefs.contexts.includes(c)));
-  const onTopic = withWho.filter((a) => a.theme === 'geral' || prefs.themes.length === 0 || prefs.themes.includes(a.theme));
-  return onTopic.length ? onTopic : withWho;
-}
-
-/** Sorteio estável: o mesmo dia e a mesma pessoa dão sempre a mesma atividade. */
-export function choose(pool, seen, seed) {
-  let fresh = pool.filter((a) => !seen.has(a.id));
-  // Passou por todas: recomeça a lista.
-  if (!fresh.length) fresh = pool;
-  const hash = createHash('sha256').update(seed).digest().readUInt32BE(0);
-  return fresh[hash % fresh.length];
-}
-
+export { choose, eligible } from './picker.js';
 export { statsOf } from './scoring.js';
 export const streak = (doneDays, today) => streakOf(doneDays, today, dayOf);
 
@@ -72,16 +58,11 @@ export async function todayRoutes(app, { db }) {
       // No teste e no Premium a troca é ilimitada.
       swapsLeft: unlimited(plan) ? UNLIMITED_SWAPS : Math.max(0, FREE_SWAPS - pick.swaps),
       plan,
+      trail: await trailOf(db, uid),
       points,
       level: levelOf(points),
       streak: streak(doneRows.map((row) => row.day), day),
     };
-  }
-
-  async function pickFor(uid, day, prefs, extraSeen = []) {
-    const seen = new Set((await db.query('SELECT activity_id FROM daily_picks WHERE uid = $1', [uid])).rows.map((r) => r.activity_id));
-    extraSeen.forEach((id) => seen.add(id));
-    return choose(eligible(prefs), seen, `${uid}:${day}:${extraSeen.length}`);
   }
 
   // Cada pessoa precisa escolher com quem e de que gosta antes de receber a primeira atividade.
@@ -89,8 +70,8 @@ export async function todayRoutes(app, { db }) {
     const prefs = await prefsOf(identity.uid);
     if (!prefs) return reply.code(409).send({ error: 'Escolha suas preferências primeiro.' });
     const day = dayOf();
-    const activity = await pickFor(identity.uid, day, prefs);
-    await db.query('INSERT INTO daily_picks (uid, day, activity_id) VALUES ($1, $2, $3) ON CONFLICT (uid, day) DO NOTHING', [identity.uid, day, activity.id]);
+    const { activity, run } = await pickFor(db, identity.uid, day, prefs);
+    await db.query('INSERT INTO daily_picks (uid, day, activity_id, trail_run) VALUES ($1, $2, $3, $4) ON CONFLICT (uid, day) DO NOTHING', [identity.uid, day, activity.id, run]);
     return state(identity.uid, day);
   });
 
@@ -98,7 +79,8 @@ export async function todayRoutes(app, { db }) {
     const day = dayOf();
     const { rowCount } = await db.query('UPDATE daily_picks SET done_at = COALESCE(done_at, now()) WHERE uid = $1 AND day = $2', [identity.uid, day]);
     if (!rowCount) return reply.code(404).send({ error: 'Abra a atividade de hoje primeiro.' });
-    return state(identity.uid, day);
+    const medal = await finishTrail(db, identity.uid);
+    return { ...(await state(identity.uid, day)), medal };
   });
 
   app.post('/today/swap', async ({ identity }, reply) => {
@@ -108,7 +90,7 @@ export async function todayRoutes(app, { db }) {
     if (!prefs || !pick) return reply.code(404).send({ error: 'Abra a atividade de hoje primeiro.' });
     if (pick.done_at) return reply.code(409).send({ error: 'Você já fez a atividade de hoje.' });
     if (!unlimited(await planFor(identity.uid)) && pick.swaps >= FREE_SWAPS) return reply.code(402).send({ error: 'As trocas de hoje acabaram. No Premium você troca à vontade.' });
-    const next = await pickFor(identity.uid, day, prefs, [pick.activity_id]);
+    const { activity: next } = await pickFor(db, identity.uid, day, prefs, [pick.activity_id]);
     await db.query('UPDATE daily_picks SET activity_id = $3, swaps = swaps + 1 WHERE uid = $1 AND day = $2', [identity.uid, day, next.id]);
     return state(identity.uid, day);
   });
