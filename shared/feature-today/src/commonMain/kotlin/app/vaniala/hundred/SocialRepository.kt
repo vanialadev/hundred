@@ -38,6 +38,11 @@ class SocialRepository(private val api: Api) {
     suspend fun startTrail(id: String): String? = errorOf { api.startTrail(id) }
     suspend fun leaveTrail(): String? = errorOf { api.leaveTrail() }
 
+    suspend fun challenges(): Loaded<List<ChallengeItem>> = load { api.challenges() }
+    suspend fun challenge(handle: String): String? = errorOf { api.challenge(handle) }
+    suspend fun answerChallenge(id: Int, accept: Boolean): String? = errorOf { api.answerChallenge(id, accept) }
+    suspend fun following(): Loaded<List<Followed>> = load { api.following() }
+
     private suspend fun <T> load(block: suspend () -> T): Loaded<T> {
         var value: T? = null
         val error = errorOf { value = block() }

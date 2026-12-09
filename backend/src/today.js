@@ -1,6 +1,7 @@
 import { ACTIVITIES, BY_ID, CONTEXTS, THEMES } from './activities.js';
 import { levelOf } from './levels.js';
 import { pickFor } from './picker.js';
+import { hasLiveChallenge, settleChallenges } from './challenges.js';
 import { finishTrail, trailOf } from './trailState.js';
 import { planOf, unlimited } from './plan.js';
 import { pointsFor, streak as streakOf } from './scoring.js';
@@ -80,7 +81,8 @@ export async function todayRoutes(app, { db }) {
     const { rowCount } = await db.query('UPDATE daily_picks SET done_at = COALESCE(done_at, now()) WHERE uid = $1 AND day = $2', [identity.uid, day]);
     if (!rowCount) return reply.code(404).send({ error: 'Abra a atividade de hoje primeiro.' });
     const medal = await finishTrail(db, identity.uid);
-    return { ...(await state(identity.uid, day)), medal };
+    const challengeBonus = await settleChallenges(db, identity.uid, day);
+    return { ...(await state(identity.uid, day)), medal, challengeBonus };
   });
 
   app.post('/today/swap', async ({ identity }, reply) => {
@@ -89,6 +91,7 @@ export async function todayRoutes(app, { db }) {
     const pick = (await db.query('SELECT * FROM daily_picks WHERE uid = $1 AND day = $2', [identity.uid, day])).rows[0];
     if (!prefs || !pick) return reply.code(404).send({ error: 'Abra a atividade de hoje primeiro.' });
     if (pick.done_at) return reply.code(409).send({ error: 'Você já fez a atividade de hoje.' });
+    if (await hasLiveChallenge(db, identity.uid, day)) return reply.code(409).send({ error: 'Você aceitou um desafio hoje, então não dá para trocar a atividade.' });
     if (!unlimited(await planFor(identity.uid)) && pick.swaps >= FREE_SWAPS) return reply.code(402).send({ error: 'As trocas de hoje acabaram. No Premium você troca à vontade.' });
     const { activity: next } = await pickFor(db, identity.uid, day, prefs, [pick.activity_id]);
     await db.query('UPDATE daily_picks SET activity_id = $3, swaps = swaps + 1 WHERE uid = $1 AND day = $2', [identity.uid, day, next.id]);

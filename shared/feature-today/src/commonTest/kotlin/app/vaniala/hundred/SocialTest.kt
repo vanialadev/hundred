@@ -74,6 +74,16 @@ class SocialTest {
     }
 
     @Test
+    fun desafioLeEResponde() = runTest {
+        val seen = mutableListOf<String>()
+        val list = repository(HttpStatusCode.OK, """[{"id":3,"incoming":true,"handle":"hugo_5","name":"Hugo","title":"Leia","status":"pending","myDone":false,"theirDone":false,"bonus":15,"rewarded":false}]""", seen).challenges()
+        assertEquals(15, list.value?.single()?.bonus)
+        assertNull(repository(HttpStatusCode.NoContent, "", seen).answerChallenge(3, true))
+        assertNull(repository(HttpStatusCode.NoContent, "", seen).challenge("hugo_5"))
+        assertEquals(listOf("GET /challenges", "POST /challenges/3/accept", "POST /challenges"), seen)
+    }
+
+    @Test
     fun denunciaExigeMotivo() = runTest {
         assertEquals("Conte o motivo.", repository(HttpStatusCode.NoContent, "").report("caio_2", " "))
         assertNull(repository(HttpStatusCode.NoContent, "").report("caio_2", "Spam"))

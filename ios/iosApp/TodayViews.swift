@@ -7,6 +7,7 @@ struct TodayView: View {
     @State private var error: String?
     @State private var leveledUp: String?
     @State private var medal: String?
+    @State private var challengeBonus: Int?
 
     var body: some View {
         Screen(title: "Hoje") {
@@ -27,6 +28,7 @@ struct TodayView: View {
                     Text("Cerca de \(today.activity.minutes) min · +\(today.activity.points) pontos")
                         .foregroundStyle(.secondary)
                 }
+                ChallengesSection(canInvite: !today.done) { await run { try await session.today.today() } }
                 NavigationLink("Trilhas de 7 dias") { TrailsView() }
                 ErrorText(message: error)
                 if today.done {
@@ -37,6 +39,7 @@ struct TodayView: View {
                         let before = today.level.index
                         await run { try await session.today.markDone() }
                         if let new = self.today, new.level.index > before { leveledUp = new.level.name }
+                        if let bonus = self.today?.challengeBonus, bonus > 0 { challengeBonus = Int(bonus) }
                         if let earned = self.today?.medal { medal = "\(earned.emoji) \(earned.name) (+\(earned.bonus) pontos)" }
                     }
                     if today.swapsLeft > 0 {
@@ -51,6 +54,9 @@ struct TodayView: View {
             }
         }
         .task { await run { try await session.today.today() } }
+        .alert("🤝 Desafio cumprido!", isPresented: Binding(get: { challengeBonus != nil }, set: { if !$0 { challengeBonus = nil } })) {
+            Button("Oba!") { challengeBonus = nil }
+        } message: { Text("Vocês dois fizeram. Você ganhou +\(challengeBonus ?? 0) pontos.") }
         .alert("Trilha concluída!", isPresented: Binding(get: { medal != nil }, set: { if !$0 { medal = nil } })) {
             Button("Oba!") { medal = nil }
         } message: { Text("Você ganhou uma medalha: \(medal ?? "")") }
