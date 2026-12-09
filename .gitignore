@@ -8,3 +8,9 @@ node_modules/
 .DS_Store
 xcuserdata/
 .tools/
+
+# Configurações e chaves do Firebase: nunca no repositório
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*-firebase-adminsdk-*.json
