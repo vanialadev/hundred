@@ -57,6 +57,14 @@ fun TodayScreen(session: Session) {
         ErrorText(action.error)
         if (current.done) {
             Text("Muito bem! Amanhã tem outra.")
+            val context = androidx.compose.ui.platform.LocalContext.current
+            OutlinedButton(onClick = {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, "Fiz hoje: ${current.activity.title} 🔥 ${current.streak} dias seguidos no Hundred! https://vanialadev.github.io/hundred/")
+                }
+                context.startActivity(android.content.Intent.createChooser(send, "Compartilhar"))
+            }, modifier = Modifier.fillMaxWidth()) { Text("Compartilhar") }
         } else {
             MainButton("Fiz!", enabled = !action.busy) {
                 action.run { session.today.markDone().also { r -> r.today?.let { today = it } }.error }
