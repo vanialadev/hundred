@@ -125,6 +125,9 @@ class Api(
     suspend fun calendar(month: String): List<CalendarDay> = send(HttpMethod.Get, "/calendar?month=$month").body()
     suspend fun replay(day: String): ReplayResult = send(HttpMethod.Post, "/replay", DayBody(day)).body()
 
+    suspend fun suggest(body: SuggestionBody) { send(HttpMethod.Post, "/suggestions", body) }
+    suspend fun mySuggestions(): List<MySuggestion> = send(HttpMethod.Get, "/suggestions").body()
+
     private suspend fun <T> firebase(block: suspend () -> T): T = try {
         block()
     } catch (e: FirebaseFailure) {

@@ -53,8 +53,9 @@ export async function socialRoutes(app, { db }) {
       `SELECT to_char(day, 'YYYY-MM-DD') AS day, activity_id FROM daily_picks WHERE uid = $1 AND done_at IS NOT NULL ORDER BY day DESC LIMIT 7`, [user.uid])).rows;
     const following = (await db.query('SELECT 1 FROM follows WHERE follower = $1 AND followee = $2', [identity.uid, user.uid])).rowCount > 0;
     const followers = (await db.query('SELECT count(*)::int AS n FROM follows WHERE followee = $1', [user.uid])).rows[0].n;
+    const collaborator = (await db.query(`SELECT 1 FROM suggestions WHERE uid = $1 AND status = 'approved' LIMIT 1`, [user.uid])).rowCount > 0;
     return {
-      handle: user.handle, name: user.name, ...stats, followers, following, mine: user.uid === identity.uid,
+      handle: user.handle, name: user.name, collaborator, ...stats, followers, following, mine: user.uid === identity.uid,
       recent: recent.map((row) => ({ day: row.day, title: byId.get(row.activity_id)?.title ?? '' })),
     };
   });

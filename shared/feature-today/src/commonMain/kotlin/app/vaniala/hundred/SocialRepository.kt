@@ -26,6 +26,14 @@ class SocialRepository(private val api: Api) {
     suspend fun calendar(month: String): Loaded<List<CalendarDay>> = load { api.calendar(month) }
     suspend fun replay(day: String): Loaded<ReplayResult> = load { api.replay(day) }
 
+    suspend fun suggest(title: String, theme: Theme?, contexts: Set<Context>, minutes: Int): String? = when {
+        title.trim().length < 5 -> "Descreva a atividade em pelo menos 5 letras."
+        contexts.isEmpty() -> "Escolha com quem dá para fazer."
+        else -> errorOf { api.suggest(SuggestionBody(title.trim(), theme?.id ?: "geral", contexts.map { it.id }, minutes)) }
+    }
+
+    suspend fun mySuggestions(): Loaded<List<MySuggestion>> = load { api.mySuggestions() }
+
     private suspend fun <T> load(block: suspend () -> T): Loaded<T> {
         var value: T? = null
         val error = errorOf { value = block() }
