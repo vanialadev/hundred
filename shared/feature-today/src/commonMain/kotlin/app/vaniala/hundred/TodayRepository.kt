@@ -25,6 +25,9 @@ class TodayRepository(private val api: Api) {
     suspend fun markDone(): TodayResult = fetch { api.markDone() }
     suspend fun swap(): TodayResult = fetch { api.swapToday() }
 
+    /** Chamar depois de a pessoa assistir a um anúncio recompensado: dá +1 troca hoje. */
+    suspend fun swapBonus(): TodayResult = fetch { api.swapBonus() }
+
     private suspend fun fetch(block: suspend () -> Today): TodayResult {
         var value: Today? = null
         val error = errorOf { value = block() }

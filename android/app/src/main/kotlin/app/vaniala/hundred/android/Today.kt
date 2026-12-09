@@ -32,6 +32,7 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
     var attempt by remember { mutableStateOf(0) }
     var leveledUp by remember { mutableStateOf<Today?>(null) }
     var challengeBonus by remember { mutableStateOf(0) }
+    var adError by remember { mutableStateOf<String?>(null) }
     var medal by remember { mutableStateOf<app.vaniala.hundred.Medal?>(null) }
     val action = rememberAction()
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -87,6 +88,21 @@ fun TodayScreen(session: Session, onTrails: () -> Unit) {
                 enabled = !action.busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (current.plan.showsAds) "Trocar atividade (${current.swapsLeft})" else "Trocar atividade") }
+            if (current.swapsLeft == 0 && current.canWatchAd) {
+                val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+                OutlinedButton(
+                    onClick = {
+                        if (activity != null) showRewardedAd(
+                            activity,
+                            onReward = { action.run { session.today.swapBonus().also { r -> r.today?.let { today = it } }.error } },
+                            onFail = { adError = it },
+                        )
+                    },
+                    enabled = !action.busy,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("▶ Assistir a um anúncio para trocar de novo") }
+                adError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
         }
         OutlinedButton(onTrails, modifier = Modifier.fillMaxWidth()) { Text("Trilhas de 7 dias") }
         if (current.plan.showsAds) AdBanner()
