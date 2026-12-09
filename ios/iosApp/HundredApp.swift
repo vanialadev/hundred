@@ -39,6 +39,7 @@ let tint = Color(UIColor { traits in
 final class Session: ObservableObject {
     private let api: Api
     let auth: AuthRepository
+    let today: TodayRepository
     @Published var user: User?
     @Published var appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system {
         didSet {
@@ -53,6 +54,7 @@ final class Session: ObservableObject {
         let emulator = Bundle.main.object(forInfoDictionaryKey: "FIREBASE_EMULATOR") as? String ?? ""
         api = Api(baseUrl: url, firebase: FirebaseConfig(apiKey: key, emulatorUrl: emulator), store: KeychainStore())
         auth = AuthRepository(api: api)
+        today = TodayRepository(api: api)
         user = auth.currentUser()
         api.onSessionExpired = { [weak self] in
             DispatchQueue.main.async { self?.user = nil }
