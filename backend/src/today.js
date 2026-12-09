@@ -42,6 +42,17 @@ export function streak(doneDays, today) {
   return count;
 }
 
+/** Pontos e sequência de quem já fez atividades. */
+export async function statsOf(db, uid, today) {
+  const rows = (await db.query(`SELECT to_char(day, 'YYYY-MM-DD') AS day, activity_id FROM daily_picks WHERE uid = $1 AND done_at IS NOT NULL`, [uid])).rows;
+  const byId = new Map(ACTIVITIES.map((a) => [a.id, a]));
+  return {
+    points: rows.reduce((sum, row) => sum + (byId.get(row.activity_id)?.points ?? 0), 0),
+    streak: streak(rows.map((row) => row.day), today),
+    done: rows.length,
+  };
+}
+
 export async function todayRoutes(app, { db }) {
   const byId = new Map(ACTIVITIES.map((a) => [a.id, a]));
 

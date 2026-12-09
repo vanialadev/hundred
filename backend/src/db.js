@@ -9,6 +9,33 @@ CREATE TABLE IF NOT EXISTS users (
 );
 -- O que a pessoa escolheu: com quem faz as atividades e de que assuntos gosta.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_until timestamptz;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS handle text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_public boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users (handle);
+CREATE TABLE IF NOT EXISTS follows (
+  follower text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  followee text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  PRIMARY KEY (follower, followee)
+);
+CREATE TABLE IF NOT EXISTS blocks (
+  uid     text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  blocked text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  PRIMARY KEY (uid, blocked)
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  reporter   text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  target     text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  reason     text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS reactions (
+  uid   text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  owner text NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+  day   date NOT NULL,
+  kind  text NOT NULL,
+  PRIMARY KEY (uid, owner, day)
+);
 CREATE TABLE IF NOT EXISTS user_prefs (
   uid      text PRIMARY KEY REFERENCES users(uid) ON DELETE CASCADE,
   contexts text[] NOT NULL,

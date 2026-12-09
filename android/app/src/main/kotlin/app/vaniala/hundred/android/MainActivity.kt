@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import app.vaniala.hundred.Api
 import app.vaniala.hundred.AuthRepository
 import app.vaniala.hundred.FirebaseConfig
+import app.vaniala.hundred.SocialRepository
 import app.vaniala.hundred.TodayRepository
 import kotlinx.coroutines.launch
 
@@ -27,6 +28,7 @@ class Session(application: Application) : AndroidViewModel(application) {
     )
     val auth = AuthRepository(api)
     val today = TodayRepository(api)
+    val social = SocialRepository(api)
     var user by mutableStateOf(auth.currentUser())
 
     private val prefs = application.getSharedPreferences("aparencia", Context.MODE_PRIVATE)

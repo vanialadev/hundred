@@ -24,6 +24,9 @@ struct TodayView: View {
                 ErrorText(message: error)
                 if today.done {
                     Text("Muito bem! Amanhã tem outra.")
+                    ShareLink(item: "Fiz hoje: \(today.activity.title) 🔥 \(today.streak) dias seguidos no Hundred! https://vanialadev.github.io/hundred/") {
+                        Text("Compartilhar").frame(maxWidth: .infinity)
+                    }
                 } else {
                     MainButton(title: "Fiz!") { await run { try await session.today.markDone() } }
                     if today.swapsLeft > 0 {

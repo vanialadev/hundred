@@ -27,6 +27,8 @@ struct MainView: View {
                 TabView {
                     NavigationStack { TodayView() }
                         .tabItem { Label("Hoje", systemImage: "checkmark.circle.fill") }
+                    NavigationStack { MuralView() }
+                        .tabItem { Label("Mural", systemImage: "star.fill") }
                     NavigationStack { ProfileView() }
                         .tabItem { Label("Perfil", systemImage: "person.fill") }
                 }
@@ -63,6 +65,7 @@ struct ProfileView: View {
             Section {
                 NavigationLink("Minhas preferências") { PreferencesView(first: false) {} }
             }
+            PublicProfileSection()
             Section("Tema") {
                 Picker("Tema", selection: $session.appearance) {
                     ForEach(Appearance.allCases, id: \.self) { Text($0.title) }
