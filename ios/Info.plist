@@ -6,6 +6,9 @@
     <string>$(FIREBASE_API_KEY)</string>
     <key>FIREBASE_EMULATOR</key>
     <string>$(FIREBASE_EMULATOR)</string>
+    <!-- Identificador de teste do Google. Trocar pelo do AdMob de verdade antes de publicar. -->
+    <key>GADApplicationIdentifier</key>
+    <string>ca-app-pub-3940256099942544~1458002511</string>
     <key>API_URL</key>
     <string>$(API_URL)</string>
     <key>NSAppTransportSecurity</key>

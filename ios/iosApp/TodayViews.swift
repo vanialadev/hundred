@@ -28,6 +28,7 @@ struct TodayView: View {
                     Text("Cerca de \(today.activity.minutes) min · +\(today.activity.points) pontos")
                         .foregroundStyle(.secondary)
                 }
+                if today.plan.showsAds { AdBanner().frame(height: 50) }
                 ChallengesSection(canInvite: !today.done) { await run { try await session.today.today() } }
                 NavigationLink("Trilhas de 7 dias") { TrailsView() }
                 ErrorText(message: error)
@@ -44,6 +45,13 @@ struct TodayView: View {
                     }
                     if today.swapsLeft > 0 {
                         MainButton(title: today.plan.showsAds ? "Trocar atividade (\(today.swapsLeft))" : "Trocar atividade") { await run { try await session.today.swap() } }
+                    } else if today.canWatchAd {
+                        Button("▶ Assistir a um anúncio para trocar de novo") {
+                            Ads.showRewarded(
+                                onReward: { Task { await run { try await session.today.swapBonus() } } },
+                                onFail: { error = $0 }
+                            )
+                        }
                     }
                 }
             } else if let error {
