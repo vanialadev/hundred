@@ -84,3 +84,18 @@ data class TrailInfo(
     val progress: Int,
     val completed: Boolean,
 )
+
+/** Desafio de hoje com um amigo. `status`: pending ou accepted. */
+@Serializable
+data class ChallengeItem(
+    val id: Int,
+    val incoming: Boolean,
+    val handle: String,
+    val name: String,
+    val title: String,
+    val status: String,
+    val myDone: Boolean,
+    val theirDone: Boolean,
+    val bonus: Int,
+    val rewarded: Boolean,
+)

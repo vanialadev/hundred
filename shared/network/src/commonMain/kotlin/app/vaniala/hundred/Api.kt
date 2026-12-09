@@ -32,6 +32,9 @@ internal data class Session(val name: String, val email: String, val idToken: St
 private data class ErrorBody(val error: String)
 
 @Serializable
+private data class HandleBody(val handle: String)
+
+@Serializable
 private data class DayBody(val day: String)
 
 @Serializable
@@ -131,6 +134,10 @@ class Api(
     suspend fun trails(): List<TrailInfo> = send(HttpMethod.Get, "/trails").body()
     suspend fun startTrail(id: String) { send(HttpMethod.Post, "/trails/$id/start") }
     suspend fun leaveTrail() { send(HttpMethod.Delete, "/trails/active") }
+
+    suspend fun challenges(): List<ChallengeItem> = send(HttpMethod.Get, "/challenges").body()
+    suspend fun challenge(handle: String) { send(HttpMethod.Post, "/challenges", HandleBody(handle)) }
+    suspend fun answerChallenge(id: Int, accept: Boolean) { send(HttpMethod.Post, "/challenges/$id/${if (accept) "accept" else "decline"}") }
 
     private suspend fun <T> firebase(block: suspend () -> T): T = try {
         block()
