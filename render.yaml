@@ -14,3 +14,4 @@ services:
       - { key: HOST, value: 0.0.0.0 }
       - { key: FIREBASE_PROJECT_ID, sync: false }
       - { key: DATABASE_URL, sync: false }
+      - { key: REVENUECAT_WEBHOOK_SECRET, generateValue: true }

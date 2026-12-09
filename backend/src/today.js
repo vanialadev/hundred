@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
 import { ACTIVITIES, CONTEXTS, THEMES } from './activities.js';
+import { planOf, unlimited } from './plan.js';
 
-/** Trocas grátis por dia. O Premium vai liberar mais. */
+/** Trocas por dia no plano grátis. O teste e o Premium não têm limite. */
 export const FREE_SWAPS = 1;
+export const UNLIMITED_SWAPS = 99;
 const TIMEZONE = 'America/Sao_Paulo';
 
 export const dayOf = (date = new Date(), timeZone = TIMEZONE) =>
@@ -65,7 +67,10 @@ export async function todayRoutes(app, { db }) {
     return saved;
   });
 
+  const planFor = async (uid) => planOf((await db.query('SELECT created_at, premium_until FROM users WHERE uid = $1', [uid])).rows[0]);
+
   async function state(uid, day) {
+    const plan = await planFor(uid);
     const pick = (await db.query('SELECT * FROM daily_picks WHERE uid = $1 AND day = $2', [uid, day])).rows[0];
     const doneRows = (await db.query(
       `SELECT to_char(day, 'YYYY-MM-DD') AS day, activity_id FROM daily_picks WHERE uid = $1 AND done_at IS NOT NULL`, [uid])).rows;
@@ -73,7 +78,9 @@ export async function todayRoutes(app, { db }) {
     return {
       activity,
       done: pick.done_at !== null,
-      swapsLeft: Math.max(0, FREE_SWAPS - pick.swaps),
+      // No teste e no Premium a troca é ilimitada.
+      swapsLeft: unlimited(plan) ? UNLIMITED_SWAPS : Math.max(0, FREE_SWAPS - pick.swaps),
+      plan,
       points: doneRows.reduce((sum, row) => sum + (byId.get(row.activity_id)?.points ?? 0), 0),
       streak: streak(doneRows.map((row) => row.day), day),
     };
@@ -108,7 +115,7 @@ export async function todayRoutes(app, { db }) {
     const pick = (await db.query('SELECT * FROM daily_picks WHERE uid = $1 AND day = $2', [identity.uid, day])).rows[0];
     if (!prefs || !pick) return reply.code(404).send({ error: 'Abra a atividade de hoje primeiro.' });
     if (pick.done_at) return reply.code(409).send({ error: 'Você já fez a atividade de hoje.' });
-    if (pick.swaps >= FREE_SWAPS) return reply.code(402).send({ error: 'As trocas de hoje acabaram. No Premium você troca à vontade.' });
+    if (!unlimited(await planFor(identity.uid)) && pick.swaps >= FREE_SWAPS) return reply.code(402).send({ error: 'As trocas de hoje acabaram. No Premium você troca à vontade.' });
     const next = await pickFor(identity.uid, day, prefs, [pick.activity_id]);
     await db.query('UPDATE daily_picks SET activity_id = $3, swaps = swaps + 1 WHERE uid = $1 AND day = $2', [identity.uid, day, next.id]);
     return state(identity.uid, day);

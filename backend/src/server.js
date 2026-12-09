@@ -12,6 +12,7 @@ const db = await openDb({ url: env.DATABASE_URL, dataDir: env.DATA_DIR || './.da
 const app = await buildApp({
   db,
   verifyToken: firebaseVerifier({ projectId: env.FIREBASE_PROJECT_ID, emulator }),
+  webhookSecret: env.REVENUECAT_WEBHOOK_SECRET,
   logger: true,
 });
 app.addHook('onClose', () => db.close());
