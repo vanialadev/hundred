@@ -40,6 +40,7 @@ final class Session: ObservableObject {
     private let api: Api
     let auth: AuthRepository
     let today: TodayRepository
+    let social: SocialRepository
     @Published var user: User?
     @Published var appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system {
         didSet {
@@ -55,6 +56,7 @@ final class Session: ObservableObject {
         api = Api(baseUrl: url, firebase: FirebaseConfig(apiKey: key, emulatorUrl: emulator), store: KeychainStore())
         auth = AuthRepository(api: api)
         today = TodayRepository(api: api)
+        social = SocialRepository(api: api)
         user = auth.currentUser()
         api.onSessionExpired = { [weak self] in
             DispatchQueue.main.async { self?.user = nil }

@@ -31,6 +31,12 @@ internal data class Session(val name: String, val email: String, val idToken: St
 @Serializable
 private data class ErrorBody(val error: String)
 
+@Serializable
+private data class ReactionBody(val handle: String, val day: String, val kind: String)
+
+@Serializable
+private data class ReportBody(val handle: String, val reason: String)
+
 /** Login no Firebase; dados do app no nosso servidor, que recebe o token do Firebase. */
 class Api(
     private val baseUrl: String,
@@ -100,6 +106,18 @@ class Api(
     suspend fun today(): Today = send(HttpMethod.Get, "/today").body()
     suspend fun markDone(): Today = send(HttpMethod.Post, "/today/done").body()
     suspend fun swapToday(): Today = send(HttpMethod.Post, "/today/swap").body()
+
+    suspend fun publicProfile(): PublicProfile = send(HttpMethod.Get, "/profile").body()
+    suspend fun savePublicProfile(value: PublicProfile): PublicProfile = send(HttpMethod.Put, "/profile", value).body()
+    suspend fun person(handle: String): Person = send(HttpMethod.Get, "/people/${handle.lowercase().removePrefix("@")}").body()
+    suspend fun follow(handle: String) { send(HttpMethod.Post, "/follow/$handle") }
+    suspend fun unfollow(handle: String) { send(HttpMethod.Delete, "/follow/$handle") }
+    suspend fun following(): List<Followed> = send(HttpMethod.Get, "/following").body()
+    suspend fun feed(everyone: Boolean): List<FeedItem> = send(HttpMethod.Get, "/feed?scope=${if (everyone) "everyone" else "following"}").body()
+    suspend fun react(handle: String, day: String, reaction: Reaction?) { send(HttpMethod.Put, "/reactions", ReactionBody(handle, day, reaction?.id.orEmpty())) }
+    suspend fun block(handle: String) { send(HttpMethod.Post, "/block/$handle") }
+    suspend fun unblock(handle: String) { send(HttpMethod.Delete, "/block/$handle") }
+    suspend fun report(handle: String, reason: String) { send(HttpMethod.Post, "/report", ReportBody(handle, reason)) }
 
     private suspend fun <T> firebase(block: suspend () -> T): T = try {
         block()

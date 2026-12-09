@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Card
@@ -48,6 +49,7 @@ fun App(session: Session) {
 private fun Home(session: Session) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var person by rememberSaveable { mutableStateOf<String?>(null) }
     // null = ainda carregando; false = primeira vez, precisa escolher.
     var chosen by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -58,6 +60,7 @@ private fun Home(session: Session) {
         loadError = result.error
         result.preferences?.let { chosen = it.contexts.isNotEmpty() }
     }
+    BackHandler(person != null) { person = null }
     BackHandler(editing && chosen == true) { editing = false }
     BackHandler(!editing && tab != 0) { tab = 0 }
     when {
@@ -67,18 +70,24 @@ private fun Home(session: Session) {
                 MainButton("Tentar de novo") { loadError = null; attempt++ }
             }
         }
+        person != null -> PersonScreen(session, person!!) { person = null }
         chosen == false || editing -> PreferencesScreen(session, first = chosen == false, onDone = { chosen = true; editing = false }, onBack = { editing = false })
         else -> Scaffold(
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
                 NavigationBar {
                     NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Hoje") })
-                    NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
+                    NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Star, null) }, label = { Text("Mural") })
+                    NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
                 }
             },
         ) { padding ->
             Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-                if (tab == 0) TodayScreen(session) else ProfileScreen(session, onPreferences = { editing = true })
+                when (tab) {
+                    0 -> TodayScreen(session)
+                    1 -> MuralScreen(session) { person = it }
+                    else -> ProfileScreen(session, onPreferences = { editing = true })
+                }
             }
         }
     }
@@ -100,6 +109,7 @@ private fun ProfileScreen(session: Session, onPreferences: () -> Unit) {
             }
         }
         MainButton("Minhas preferências", onClick = onPreferences)
+        PublicProfileSection(session)
         ErrorText(action.error)
         MainButton("Sair da conta", enabled = !action.busy) { session.logout() }
         TextButton({ confirming = true }) { Text("Excluir conta", color = MaterialTheme.colorScheme.error) }
