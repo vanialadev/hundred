@@ -6,14 +6,14 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 /** Não envia nada (sem a chave do Firebase, em desenvolvimento e nos testes). `sent` guarda o que seria enviado. */
 export function noPush() {
   const sent = [];
-  return { enabled: false, sent, async send(uid, message) { sent.push({ uid, ...message }); } };
+  return { enabled: false, sent, async importApns(token) { return token; }, async send(uid, message) { sent.push({ uid, ...message }); } };
 }
 
 /**
  * Envia notificações pelo Firebase Cloud Messaging (API v1) com a conta de serviço.
  * `serviceAccount` é o JSON da chave; só o servidor a conhece.
  */
-export function firebasePush({ db, serviceAccount, fetchImpl = fetch, log = console }) {
+export function firebasePush({ db, serviceAccount, bundleId = 'app.vaniala.hundred', fetchImpl = fetch, log = console }) {
   let cached = null;
 
   async function accessToken() {
@@ -36,6 +36,22 @@ export function firebasePush({ db, serviceAccount, fetchImpl = fetch, log = cons
 
   return {
     enabled: true,
+    /** O iPhone entrega o token da Apple (APNs); o Firebase troca por um token FCM, sem precisar do SDK no app. Nulo se falhar. */
+    async importApns(apnsToken, sandbox = false) {
+      try {
+        const response = await fetchImpl('https://iid.googleapis.com/iid/v1:batchImport', {
+          method: 'POST',
+          headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json', access_token_auth: 'true' },
+          body: JSON.stringify({ application: bundleId, sandbox, apns_tokens: [apnsToken] }),
+        });
+        if (!response.ok) return null;
+        const result = (await response.json()).results?.[0];
+        return result?.status === 'OK' ? result.registration_token : null;
+      } catch (error) {
+        log.error?.(`importApns falhou: ${error.message}`);
+        return null;
+      }
+    },
     /** Envia para todos os aparelhos da pessoa. Falhar aqui nunca derruba quem chamou. */
     async send(uid, { title, body, data = {} }) {
       try {
@@ -46,7 +62,7 @@ export function firebasePush({ db, serviceAccount, fetchImpl = fetch, log = cons
           const response = await fetchImpl(`https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`, {
             method: 'POST',
             headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
-            body: JSON.stringify({ message: { token, notification: { title, body }, data, android: { priority: 'HIGH' } } }),
+            body: JSON.stringify({ message: { token, notification: { title, body }, data, android: { priority: 'HIGH' }, apns: { payload: { aps: { sound: 'default' } } } } }),
           });
           // Aparelho que desinstalou o app: esquece o token.
           if (response.status === 404 || response.status === 400) await db.query('DELETE FROM devices WHERE token = $1', [token]);

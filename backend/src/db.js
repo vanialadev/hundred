@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS devices (
   platform   text NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE devices ADD COLUMN IF NOT EXISTS apns text;
 CREATE INDEX IF NOT EXISTS devices_uid ON devices (uid);
 CREATE TABLE IF NOT EXISTS reports (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
