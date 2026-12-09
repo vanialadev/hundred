@@ -103,7 +103,8 @@ struct PersonView: View {
         Screen(title: "@\(handle)") {
             if let person {
                 Section {
-                    Text(person.name).font(.title2.bold())
+                    Text(person.name + (person.collaborator ? " 🤝" : "")).font(.title2.bold())
+                    if person.collaborator { Text("Colaborador: sugeriu atividade aprovada").font(.caption).foregroundStyle(Color.accentColor) }
                     Text("🏅 \(person.level.name) · 🔥 \(person.streak) dias · ⭐ \(person.points) pontos · \(person.done) feitas · \(person.followers) seguidores")
                 }
                 if !person.mine {

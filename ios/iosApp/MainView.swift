@@ -66,6 +66,7 @@ struct ProfileView: View {
             }
             Section {
                 NavigationLink("Minhas preferências") { PreferencesView(first: false) {} }
+                NavigationLink("Sugerir atividade") { SuggestView() }
             }
             ReminderSection()
             PublicProfileSection()
