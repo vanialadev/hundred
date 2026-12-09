@@ -65,6 +65,7 @@ struct ProfileView: View {
             Section {
                 NavigationLink("Minhas preferências") { PreferencesView(first: false) {} }
             }
+            ReminderSection()
             PublicProfileSection()
             Section("Tema") {
                 Picker("Tema", selection: $session.appearance) {

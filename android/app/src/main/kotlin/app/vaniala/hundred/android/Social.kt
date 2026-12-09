@@ -174,3 +174,31 @@ fun PublicProfileSection(session: Session) {
         action.run(onSuccess = { saved = true }) { session.social.saveProfile(handle, public).error }
     }
 }
+
+/** Ligar o lembrete diário e escolher a hora. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ReminderSection() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var on by remember { mutableStateOf(Reminders.isOn(context)) }
+    var hour by remember { mutableStateOf(Reminders.hour(context)) }
+    val permission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        on = granted
+        Reminders.choose(context, granted, hour)
+    }
+    Text("Lembrete diário", style = MaterialTheme.typography.titleMedium)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text("Avisar todo dia")
+        Switch(on, { wanted ->
+            if (wanted && !Reminders.canNotify(context)) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            else { on = wanted; Reminders.choose(context, wanted, hour) }
+        })
+    }
+    if (on) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(8, 12, 18, 20).forEach { option ->
+            FilterChip(hour == option, { hour = option; Reminders.choose(context, true, option) }, { Text("${option}h") })
+        }
+    }
+}
